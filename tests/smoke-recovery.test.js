@@ -22,19 +22,19 @@ async function open(dom){const w=dom.window,d=w.document;await tick();
  if(q===dk(new Date())){
   ok(/Восстановление организма/.test(tx),'recovery card shown');
   ok(/Без курения уже 5 ч/.test(tx),'elapsed time from exact start: '+(tx.match(/Без курения уже [^·]*/)||[''])[0]);
-  ok(/✓ 20 минут/.test(tx),'20-minute stage passed');
-  ok(/Через 7 ч[^:]*: 12 часов/.test(tx),'next stage countdown: '+(tx.match(/Через [^:]*: [^.]*/)||[''])[0]);
-  ok(/День 1 · сейчас/.test(tx)&&/Что происходит в организме: Угарного газа/.test(tx)&&/Эмоции, мысли:/.test(tx)&&/Самочувствие:/.test(tx),'day 1 calendar in three blocks');
-  ok(ad(w)===10,'points: 20-minute stage = 10, got '+ad(w));
+  ok(/этапов пройдено: 5 из 49/.test(tx),'5 hourly stages passed');
+  ok(/Через ([0-9]+ мин|1 ч): 6 часов/.test(tx),'next stage countdown: '+(tx.match(/Через [^:]*: [^.]*/)||[''])[0]);
+  ok(/6-й час · сейчас/.test(tx)&&/Что происходит в организме: Никотина в крови около восьмой/.test(tx)&&/Эмоции, мысли:/.test(tx)&&/Самочувствие:/.test(tx),'hour 6 calendar in three blocks');
+  ok(ad(w)===25,'points: 5 hours x 5 = 25, got '+ad(w));
  } else console.log('skip exact-time checks (crossed midnight)');
  ok(!/[A-Za-z]{4,}/.test(tx.replace(/VND|Google|Client ID|XP/g,'')),'no untranslated English on the screen: '+(tx.match(/[A-Za-z]{4,}[^.]{0,40}/)||[''])[0]);
  ok(errs.length===0,'no script errors '+errs.join(';'));
 
  // 2. Quit 40 days ago, no slips: stages up to one month unlocked.
  dom=boot(Object.assign({},base,{quit:old}));w=dom.window;tx=await open(dom);
- const exp=10+20+40+80+150+250+500;
+ const exp=24*5+[2,3,4,5,6,7,8,9,10,11,12,13,14].reduce((a,d)=>a+10*d,0)+100;
  ok(ad(w)===exp,'40 days: stage points '+ad(w)+' = '+exp);
- ok(/Через [^:]*: Craving fades|Через [^:]*: Тяга проходит/.test(tx),'next stage is 90 days');
+ ok(/Через [^:]*: 2 месяца/.test(tx),'next stage is 2 months');
  // 3. Slip now: stages and their points reset.
  const sb=[...w.document.querySelectorAll('#app button')].find(b=>/Я курил/.test(b.textContent));sb.click();sb.click();await tick();
  ok(store(w).smoke.slips.length===1&&typeof store(w).smoke.slips[0].ts==='number','slip saved with time');
@@ -60,8 +60,12 @@ async function open(dom){const w=dom.window,d=w.document;await tick();
  ok(/Месяц 2 · сейчас/.test(tx),'40 days -> month 2: '+(tx.match(/(День|Месяц) \d+[^Ч]{0,12}/)||[''])[0]);
  const nb=()=>[...w.document.querySelectorAll('#app button')];
  nb().find(b=>b.textContent==='›').click();await tick();tx=app(w);
- ok(/Месяц 3/.test(tx)&&/К текущему дню/.test(tx),'next arrow shows month 3');
- nb().find(b=>/К текущему дню/.test(b.textContent)).click();await tick();
+ ok(/Месяц 3/.test(tx)&&/К текущему моменту/.test(tx),'next arrow shows month 3');
+ nb().find(b=>/К текущему моменту/.test(b.textContent)).click();await tick();
  ok(/Месяц 2 · сейчас/.test(app(w)),'back to current');
+ // 8. Achievements grouped; group with the next stage is open.
+ dom=boot(Object.assign({},base,{quit:old}));w=dom.window;await open(dom);
+ const ds=[...w.document.querySelectorAll('#app details')].filter(x=>/Первые сутки|Дни 2–14|Месяцы 1–12/.test(x.querySelector('summary').textContent));
+ ok(ds.length===3&&/24\/24/.test(ds[0].textContent)&&ds[2].open&&!ds[0].open,'3 groups, months open: '+ds.map(x=>x.querySelector('summary').textContent).join(' | '));
  if(!process.exitCode)console.log('all passed');
 })();
