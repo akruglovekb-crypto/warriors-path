@@ -33,3 +33,7 @@ Object.defineProperty(f2,'files',{value:[new w.File(['hello'],'x.txt')]});f2.dis
 ok(/Это не файл копии/.test(d.getElementById('pop').textContent),'bad file rejected');
 const lat=(app().match(/[A-Za-z]{4,}/g)||[]).filter(x=>!/^(English|VND|XP|Google)$/.test(x));ok(!lat.length,'no English leftovers: '+lat.join(','));
 console.log('errors',errs);})();
+// install button appears on beforeinstallprompt
+setTimeout(async()=>{let prompted=0;const ev=new w.Event('beforeinstallprompt');ev.prompt=()=>{prompted++};ev.userChoice=Promise.resolve({outcome:'accepted'});
+[...d.querySelectorAll('#navL button')][0].click();await tick();w.dispatchEvent(ev);await tick();const b=[...d.querySelectorAll('#app button')].find(x=>/Установить приложение/.test(x.textContent));ok(b,'install button shown');
+b.click();await tick();ok(prompted===1&&![...d.querySelectorAll('#app button')].some(x=>/Установить приложение/.test(x.textContent)),'install prompt called, button hidden');},800);
