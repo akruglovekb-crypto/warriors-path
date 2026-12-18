@@ -1,6 +1,6 @@
 // Service worker: makes the app open offline.
 // Bump VERSION on every release so phones pick up the new index.html.
-var VERSION = "wp-v2";
+var VERSION = "wp-v3";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 
 self.addEventListener("install", function (e) {
@@ -18,6 +18,9 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method !== "GET") return;
+  // Google sign-in and Drive sync go straight to the network, never to the cache.
+  var host = new URL(r.url).hostname;
+  if (host !== self.location.hostname && !/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(host)) return;
   if (r.mode === "navigate") {
     e.respondWith(fetch(r).then(function (res) {
       var copy = res.clone();

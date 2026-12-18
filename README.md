@@ -6,4 +6,5 @@
 
 - `manifest.webmanifest`, `icons/` — установка как приложение (PWA)
 - `sw.js` — работа без интернета; при каждом обновлении увеличивайте `VERSION`
+- Синхронизация: Профиль → «Синхронизация через Google Диск». Данные лежат файлом `warriors-path.json` в папке «Путь воина» на Google Диске (scope `drive.file`), объединяются по записям. Client ID Google задаётся в `GCID` в `index.html`.
 - `tests/` — jsdom-тесты: `npm i jsdom`, затем `node tests/<имя>.test.js`

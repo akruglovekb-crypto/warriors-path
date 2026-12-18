@@ -151,6 +151,7 @@ Object.assign(RU,{"Save backup file":"Сохранить файл копии","L
 var instEv=null;
 function instBtn(A){if(!instEv)return;var b=btn("📲 Install app","",function(){var e=instEv;instEv=null;try{e.prompt();e.userChoice.then(function(){render()},function(){render()})}catch(x){render()}});b.style.width="100%";b.style.marginTop="8px";A.appendChild(b)}
 try{window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();instEv=e;render()});window.addEventListener("appinstalled",function(){instEv=null;msg("App installed.");render()})}catch(e){}
+Object.assign(RU,{"Sync with Google Drive":"Синхронизация через Google Диск","Keeps your phone and computer in step. Data is kept in the “Путь воина” folder on your Google Drive; the app sees no other files.":"Держит данные телефона и компьютера одинаковыми. Они хранятся в папке «Путь воина» на твоём Google Диске; другие файлы приложение не видит.","Paste the Client ID from Google Cloud.":"Вставь Client ID из Google Cloud.","Sync is off on this device.":"На этом устройстве синхронизация выключена.","Sign in with Google":"Войти через Google","Sync now":"Синхронизировать","Turn off sync":"Выключить синхронизацию","Sync turned off.":"Синхронизация выключена.","Not synced yet":"Ещё не синхронизировано","Last sync: ":"Последняя синхронизация: ","Syncing…":"Синхронизация…","Synced.":"Синхронизировано.","Sign-in was cancelled.":"Вход отменён.","Sign-in expired. Tap Sync now.":"Вход истёк. Нажми «Синхронизировать».","No internet or Google Drive is unavailable. Will try again later.":"Нет интернета или Google Диск недоступен. Попробую позже.","☁ Tap to sync":"☁ Нажми, чтобы синхронизировать"});
 var RUKEYS=Object.keys(RU).sort(function(a,b){return b.length-a.length}),RURE=null;
 function esc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 (function(){var parts=RUKEYS.map(function(k){var p=esc(k);if(/^[A-Za-z0-9]/.test(k))p="(?<![A-Za-z0-9])"+p;if(/[A-Za-z0-9]$/.test(k))p=p+"(?![A-Za-z])";return p});RURE=new RegExp(parts.join("|"),"g")})();
@@ -173,7 +174,7 @@ var nmv=ov?tt:tab==="act"?((ACTS.filter(function(x){return x[0]===curAct})[0]||[
 
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t){$("pop").textContent=t;trAll()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){msg("Could not save: the browser is out of space.")}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){msg("Could not save: the browser is out of space.")}syTouch()}
 function LC(){return LANG()==="ru"?"ru-RU":"en-GB"}
 function fd(k){var a=k.split("-");return new Date(+a[0],a[1]-1,+a[2]).toLocaleDateString(LC(),{day:"2-digit",month:"short",year:"numeric"})}
 function weekDays(){var d=new Date(),dw=(d.getDay()+6)%7,o=[];for(var i=0;i<7;i++)o.push(dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()-dw+i)));return o}
@@ -752,16 +753,92 @@ if(!bkLoad(ta.value)){ld.dataset.s="";ld.textContent="Load from field"}});
 r1.appendChild(btn("Show backup","ghost",function(){ta.value=JSON.stringify(st);ta.focus();ta.select();msg("Copy this text and keep it in your notes or send it to yourself.")}));r1.appendChild(ld);
 bk.appendChild(r1);bk.appendChild(ta);c.appendChild(bk)}
 
+// ---- Google Drive sync: one JSON file in the visible Drive folder "Путь воина" (scope drive.file: the app sees only its own files), three-way merge by record id ----
+var GCID="",SK="wp-sync",FN="warriors-path.json",DA="https://www.googleapis.com/drive/v3/files",DU="https://www.googleapis.com/upload/drive/v3/files";
+var sy=(function(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}})(),syBusy=false,syAgain=false,syT=null,syMsg="";
+function sySave(){try{localStorage.setItem(SK,JSON.stringify(sy))}catch(e){}}
+function gcid(){return GCID||sy.cid||""}
+function hs(x){var a=5381;for(var i=0;i<x.length;i++)a=((a<<5)+a+x.charCodeAt(i))|0;return "#"+x.length+":"+a}
+function slim(v){if(typeof v==="string")return v.length>512?hs(v):v;if(Array.isArray(v))return v.map(slim);if(v&&typeof v==="object"){var o={};for(var k in v)if(v[k]!==undefined)o[k]=slim(v[k]);return o}return v}
+function cj(v){if(v===undefined)return "~";if(Array.isArray(v))return "["+v.map(cj).join(",")+"]";if(v&&typeof v==="object")return "{"+Object.keys(v).sort().filter(function(k){return v[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+cj(v[k])}).join(",")+"}";return JSON.stringify(slim(v))}
+function same(a,b){return cj(a)===cj(b)}
+function isO(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
+function ik(x){return isO(x)?(x.id!=null?"i"+x.id:x.k!=null?"k"+x.k:x.day!=null?"d"+x.day:null):null}
+function keyed(a){return Array.isArray(a)&&a.every(function(x){return ik(x)!=null})}
+function kmap(a){var m={};(Array.isArray(a)?a:[]).forEach(function(x){var k=ik(x);if(k!=null&&!(k in m))m[k]=x});return m}
+// b: last synced copy (may be undefined), l: this device, r: Drive, p: "l"/"r" wins a true conflict
+function mrg(b,l,r,p){
+if(same(l,r))return l;var hb=b!==undefined;
+if(hb&&same(b,l))return r;if(hb&&same(b,r))return l;
+if(l===undefined)return r;if(r===undefined)return l;
+if(Array.isArray(l)&&Array.isArray(r)&&l.length+r.length>0&&keyed(l)&&keyed(r)&&(!Array.isArray(b)||keyed(b))){
+var bm=kmap(b),lm=kmap(l),rm=kmap(r),out=[],seen={};
+function put(x){var k=ik(x);if(seen[k])return;seen[k]=1;var v=mrg(bm[k],lm[k],rm[k],p);if(v!==undefined)out.push(v)}
+l.forEach(put);r.forEach(put);
+if(out.length&&out.every(function(x){return typeof x.ts==="number"}))out=out.map(function(x,i){return[x,i]}).sort(function(a,c){return a[0].ts-c[0].ts||a[1]-c[1]}).map(function(a){return a[0]});
+return out}
+if(isO(l)&&isO(r)){var o={},bo=isO(b)?b:{},ks={};Object.keys(l).concat(Object.keys(r)).forEach(function(k){ks[k]=1});
+Object.keys(ks).forEach(function(k){var v=mrg(hb?bo[k]:undefined,l[k],r[k],p);if(v!==undefined)o[k]=v});return o}
+return p==="r"?r:l}
+function syStat(t){syMsg=t;var e=$("sySt");if(e)e.textContent=syLine()}
+function syLine(){if(syMsg)return syMsg;if(!sy.last)return "Not synced yet";var d=new Date(sy.last);return "Last sync: "+fd(dk(d))+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function gis(){return new Promise(function(res,rej){if(window.google&&google.accounts&&google.accounts.oauth2)return res();var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=function(){res()};s.onerror=function(){rej("net")};document.head.appendChild(s)})}
+function token(ask){if(sy.tok&&sy.exp>Date.now()+60000)return Promise.resolve(sy.tok);if(!ask)return Promise.resolve(null);
+return gis().then(function(){return new Promise(function(res){var c=google.accounts.oauth2.initTokenClient({client_id:gcid(),scope:"https://www.googleapis.com/auth/drive.file",
+callback:function(r){if(r&&r.access_token){sy.tok=r.access_token;sy.exp=Date.now()+(+r.expires_in||3600)*1000;sySave();res(sy.tok)}else res(null)},error_callback:function(){res(null)}});c.requestAccessToken({prompt:sy.on?"":"consent"})})})}
+function api(t,u,o){o=o||{};o.headers=Object.assign({Authorization:"Bearer "+t},o.headers||{});return fetch(u,o).then(function(r){if(r.status===401){sy.tok=null;sySave();throw "auth"}if(!r.ok)throw "http"+r.status;return r})}
+var DIR="Путь воина";
+function dQ(t,q,f){return api(t,DA+"?orderBy=modifiedTime%20desc&fields=files("+f+")&q="+encodeURIComponent(q),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return j.files&&j.files[0]||null})}
+function dFind(t){return dQ(t,"name='"+FN+"' and trashed=false","id,version")}
+function dDir(t){return dQ(t,"name='"+DIR+"' and mimeType='application/vnd.google-apps.folder' and trashed=false","id").then(function(d){if(d)return d.id;
+return api(t,DA+"?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:DIR,mimeType:"application/vnd.google-apps.folder"})}).then(function(r){return r.json()}).then(function(j){return j.id})})}
+function dGet(t,id){return api(t,DA+"/"+id+"?alt=media",{cache:"no-store"}).then(function(r){return r.json()})}
+function dVer(t,id){return api(t,DA+"/"+id+"?fields=id,version",{cache:"no-store"}).then(function(r){return r.json()})}
+function dPut(t,id,body){if(!id)return dDir(t).then(function(dir){return dNew(t,dir,body)});return api(t,DU+"/"+id+"?uploadType=media&fields=id,version",{method:"PATCH",headers:{"Content-Type":"application/json"},body:body}).then(function(r){return r.json()})}
+function dNew(t,dir,body){var bd="wpsync"+Date.now(),mb="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:FN,parents:[dir]})+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+body+"\r\n--"+bd+"--";
+return api(t,DU+"?uploadType=multipart&fields=id,version",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:mb}).then(function(r){return r.json()})}
+function syApply(m){st=m;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){msg("Could not save: the browser is out of space.")}
+var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.nodeName))return;var y=window.scrollY||0;render();try{window.scrollTo(0,y)}catch(e){}}
+function syncNow(ask){
+if(!gcid())return Promise.resolve(false);if(syBusy){syAgain=true;return Promise.resolve(false)}
+syBusy=true;clearTimeout(syT);var t0,f,rem=null,loc=JSON.parse(JSON.stringify(st)),mt0=sy.mt||0,ok=false;
+syStat("Syncing…");
+return token(ask).then(function(t){if(!t){throw ask?"cancel":"auth"}t0=t;return dFind(t)})
+.then(function(x){f=x;return f?dGet(t0,f.id).catch(function(){return null}):null})
+.then(function(x){rem=x&&x.data&&x.data.v===3?x.data:null;
+var m=rem?mrg(sy.base,loc,rem,sy.base&&mt0>(x.savedAt||0)?"l":"r"):loc;
+if(rem&&same(m,rem))return m;
+return (f?dVer(t0,f.id):Promise.resolve(null)).then(function(v){if(f&&v&&v.version!==f.version){syAgain=true;throw "race"}
+return dPut(t0,f&&f.id,JSON.stringify({app:"warriors-path",savedAt:Date.now(),data:m}))}).then(function(){return m})})
+.then(function(m){sy.on=true;sy.base=slim(m);sy.last=Date.now();
+if(!same(m,loc)){var cur=(sy.mt||0)!==mt0?mrg(loc,st,m,"l"):m;if(!same(cur,m))syAgain=true;syApply(cur)}
+sySave();syMsg="";ok=true;syStat("");if(ask)msg("Synced.")})
+.catch(function(e){if(e==="race")syStat("");else if(e==="cancel"){syStat("");msg("Sign-in was cancelled.")}else if(e==="auth"){syStat("Sign-in expired. Tap Sync now.")}else syStat("No internet or Google Drive is unavailable. Will try again later.")})
+.then(function(){syBusy=false;if(syAgain){syAgain=false;syT=setTimeout(function(){syncNow(false)},1500)}return ok})}
+function syTouch(){sy.mt=Date.now();sySave();if(sy.on){clearTimeout(syT);syT=setTimeout(function(){syncNow(false)},4000)}}
+function syncCard(A){
+var c=sec(A,"Sync with Google Drive");c.appendChild(h("div","meta","Keeps your phone and computer in step. Data is kept in the “Путь воина” folder on your Google Drive; the app sees no other files."));
+if(!gcid()){var r=h("div","row"),ci=inp("text","","Client ID");ci.placeholder="Client ID";r.appendChild(ci);r.appendChild(btn("Save","",function(){var v=ci.value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){msg("Paste the Client ID from Google Cloud.");return}sy.cid=v;sySave();gis().catch(function(){});render()}));c.appendChild(r);return}
+if(!sy.on){c.appendChild(h("div","meta","Sync is off on this device."));var b=btn("Sign in with Google","",function(){syncNow(true).then(function(o){if(o)render()})});b.style.width="100%";c.appendChild(b);return}
+var s=h("div","meta",syLine());s.id="sySt";c.appendChild(s);
+var r2=h("div","row");r2.appendChild(btn("Sync now","",function(){syncNow(true)}));
+r2.appendChild(btn("Turn off sync","ghost",function(){sy.on=false;sy.tok=null;sySave();msg("Sync turned off.");render()}));c.appendChild(r2)}
+function syHint(A){if(!sy.on||(sy.tok&&sy.exp>Date.now()+60000))return;var b=btn("☁ Tap to sync","ghost",function(){syncNow(true)});b.style.width="100%";b.style.marginBottom="8px";A.appendChild(b)}
+try{window.WPSYNC={mrg:mrg,slim:slim,same:same,syncNow:syncNow,sy:function(){return sy},st:function(){return st}}}catch(e){}
+
 function render(){
 settle();langBar();$("tabs").style.display="none";
 var A=$("app");A.textContent="";var gate=!st.start&&!peek;
-if(gate){startCard(A,true);instBtn(A);trAll();return}
+if(gate){startCard(A,true);instBtn(A);if(gcid())syncCard(A);trAll();return}
 if(tab!==lastTab){lastTab=tab;try{if(tab!=="overview")history.pushState({t:tab},"")}catch(e){}}
+if(tab==="overview")syHint(A);
 if(st.start&&tab==="overview"){var dn=Math.floor((today0()-new Date(+st.start.slice(0,4),+st.start.slice(5,7)-1,+st.start.slice(8)))/86400000)+1,dm=h("div","meta","Day "+dn+" · started "+fd(st.start));dm.style.justifyContent="center";A.appendChild(dm)}
-({overview:ovr,phys:physScreen,br:brScreen,disc:discScreen,charts:chartsScreen,nds:ndsScreen,need:needScreen,act:actScreen,tst:tstScreen,daily:daily,tests:tests,photo:function(B){langCard(B);profileTab(B)},finance:finance,missions:missionTab,health:healthTab,home:homeTab})[tab](A);if(tab==="photo")backup(A);trAll();window.scrollTo(0,0)}
+({overview:ovr,phys:physScreen,br:brScreen,disc:discScreen,charts:chartsScreen,nds:ndsScreen,need:needScreen,act:actScreen,tst:tstScreen,daily:daily,tests:tests,photo:function(B){langCard(B);profileTab(B)},finance:finance,missions:missionTab,health:healthTab,home:homeTab})[tab](A);if(tab==="photo"){syncCard(A);backup(A)}trAll();window.scrollTo(0,0)}
 try{window.addEventListener("popstate",function(){tab=parent();lastTab=tab;render()})}catch(e){}
 render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+if(gcid())gis().catch(function(){});if(sy.on)setTimeout(function(){syncNow(false)},300);
+try{window.addEventListener("visibilitychange",function(){if(!sy.on)return;if(document.visibilityState==="visible"){if(Date.now()-(sy.last||0)>60000)syncNow(false)}else if(syT){clearTimeout(syT);syncNow(false)}})}catch(e){}
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 })();
 </script>
