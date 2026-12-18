@@ -25,20 +25,20 @@ async function open(dom){const w=dom.window,d=w.document;await tick();
   ok(/✓ 20 минут/.test(tx),'20-minute stage passed');
   ok(/Через 7 ч[^:]*: 12 часов/.test(tx),'next stage countdown: '+(tx.match(/Через [^:]*: [^.]*/)||[''])[0]);
   ok(/Сейчас нормально: Тяга приходит волнами/.test(tx),'what is normal now');
-  ok(ad(w)===30,'points: quit day chosen 20 + 20-minute stage 10 = 30, got '+ad(w));
+  ok(ad(w)===10,'points: 20-minute stage = 10, got '+ad(w));
  } else console.log('skip exact-time checks (crossed midnight)');
  ok(!/[A-Za-z]{4,}/.test(tx.replace(/VND|Google|Client ID|XP/g,'')),'no untranslated English on the screen: '+(tx.match(/[A-Za-z]{4,}[^.]{0,40}/)||[''])[0]);
  ok(errs.length===0,'no script errors '+errs.join(';'));
 
  // 2. Quit 40 days ago, no slips: stages up to one month unlocked.
  dom=boot(Object.assign({},base,{quit:old}));w=dom.window;tx=await open(dom);
- const exp=20+10+20+40+80+150+250+500;
+ const exp=10+20+40+80+150+250+500;
  ok(ad(w)===exp,'40 days: stage points '+ad(w)+' = '+exp);
  ok(/Через [^:]*: Craving fades|Через [^:]*: Тяга проходит/.test(tx),'next stage is 90 days');
  // 3. Slip now: stages and their points reset.
  const sb=[...w.document.querySelectorAll('#app button')].find(b=>/Я курил/.test(b.textContent));sb.click();sb.click();await tick();
  ok(store(w).smoke.slips.length===1&&typeof store(w).smoke.slips[0].ts==='number','slip saved with time');
- ok(ad(w)===20,'after slip only quit-day points stay (20), got '+ad(w));
+ ok(ad(w)===0,'after slip stage points reset to 0, got '+ad(w));
  tx=app(w);
  ok(/Этапы восстановления и их очки начинаются заново/.test(tx),'slip message mentions reset');
 
@@ -54,6 +54,6 @@ async function open(dom){const w=dom.window,d=w.document;await tick();
  dom=boot(null);w=dom.window;await open(dom);
  [...w.document.querySelectorAll('#app button')].find(b=>/Я бросаю сегодня/.test(b.textContent)).click();await tick();
  ok(Math.abs(store(w).smoke.quitTs-Date.now())<5000,'quit time stored');
- ok(ad(w)===20,'just quit: only "Quit day chosen" points (20), got '+ad(w));
+ ok(ad(w)===0,'just quit: 0 points yet, got '+ad(w));
  if(!process.exitCode)console.log('all passed');
 })();
