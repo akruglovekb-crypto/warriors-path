@@ -754,7 +754,7 @@ r1.appendChild(btn("Show backup","ghost",function(){ta.value=JSON.stringify(st);
 bk.appendChild(r1);bk.appendChild(ta);c.appendChild(bk)}
 
 // ---- Google Drive sync: one JSON file in the visible Drive folder "Путь воина" (scope drive.file: the app sees only its own files), three-way merge by record id ----
-var GCID="",SK="wp-sync",FN="warriors-path.json",DA="https://www.googleapis.com/drive/v3/files",DU="https://www.googleapis.com/upload/drive/v3/files";
+var GCID="990262832750-ca30rbjejg3tljd64i7o02vtpofprhu4.apps.googleusercontent.com",SK="wp-sync",FN="warriors-path.json",DA="https://www.googleapis.com/drive/v3/files",DU="https://www.googleapis.com/upload/drive/v3/files";
 var sy=(function(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}})(),syBusy=false,syAgain=false,syT=null,syMsg="";
 function sySave(){try{localStorage.setItem(SK,JSON.stringify(sy))}catch(e){}}
 function gcid(){return GCID||sy.cid||""}
