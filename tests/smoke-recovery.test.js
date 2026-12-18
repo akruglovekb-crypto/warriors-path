@@ -1,0 +1,59 @@
+// Smoke-free: body recovery card, stage achievements by exact time, reset with points on a slip.
+const {JSDOM}=require('jsdom');const fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const old=dk(new Date(Date.now()-40*864e5));
+function boot(smoke,lang,priv){return new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};
+ const s={v:3,days:{},tests:[],results:[],photos:[],start:old,cfg:{xp:100,goals:{},ranks:[0,300,900,2000,4000,8000],lang:lang||'ru'}};if(smoke)s.smoke=smoke;if(priv)s.profile={bd:'',gender:'',height:null,goalKg:80,tol:2,wake:'',bed:'',meals:{b:'',l:'',d:''},cls:'',limits:'',priv:true};
+ w.localStorage.setItem('star-tracker-v3',JSON.stringify(s));}})}
+const tick=()=>new Promise(r=>setTimeout(r,30));const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)process.exitCode=1};
+const base={cigs:20,price:30000,pack:20,cravings:[],slips:[],flags:{},reasons:''};
+const app=w=>w.document.getElementById('app').textContent;
+const ad=w=>{const m=app(w).match(/открыто, \+(\d+)/);return m?+m[1]:NaN};
+const store=w=>JSON.parse(w.localStorage.getItem('star-tracker-v3'));
+async function open(dom){const w=dom.window,d=w.document;await tick();
+ [...d.querySelectorAll('.bw')].find(x=>x.textContent.includes('Здоровье')).querySelector('button').click();await tick();
+ [...d.querySelectorAll('#app button')].find(b=>/^Без курения$/.test(b.textContent)).click();await tick();return app(w)}
+(async()=>{
+ // 1. Quit 5 hours ago with exact time: 20-minute stage done, next is 12 hours.
+ let t5=Date.now()-5*36e5,q=dk(new Date(t5));
+ let dom=boot(Object.assign({},base,{quit:q,quitTs:t5}));let w=dom.window,errs=[];w.addEventListener('error',e=>errs.push(e.message));
+ let tx=await open(dom);
+ if(q===dk(new Date())){
+  ok(/Восстановление организма/.test(tx),'recovery card shown');
+  ok(/Без курения уже 5 ч/.test(tx),'elapsed time from exact start: '+(tx.match(/Без курения уже [^·]*/)||[''])[0]);
+  ok(/✓ 20 минут/.test(tx),'20-minute stage passed');
+  ok(/Через 7 ч[^:]*: 12 часов/.test(tx),'next stage countdown: '+(tx.match(/Через [^:]*: [^.]*/)||[''])[0]);
+  ok(/Сейчас нормально: Тяга приходит волнами/.test(tx),'what is normal now');
+  ok(ad(w)===30,'points: quit day chosen 20 + 20-minute stage 10 = 30, got '+ad(w));
+ } else console.log('skip exact-time checks (crossed midnight)');
+ ok(!/[A-Za-z]{4,}/.test(tx.replace(/VND|Google|Client ID|XP/g,'')),'no untranslated English on the screen: '+(tx.match(/[A-Za-z]{4,}[^.]{0,40}/)||[''])[0]);
+ ok(errs.length===0,'no script errors '+errs.join(';'));
+
+ // 2. Quit 40 days ago, no slips: stages up to one month unlocked.
+ dom=boot(Object.assign({},base,{quit:old}));w=dom.window;tx=await open(dom);
+ const exp=20+10+20+40+80+150+250+500;
+ ok(ad(w)===exp,'40 days: stage points '+ad(w)+' = '+exp);
+ ok(/Через [^:]*: Craving fades|Через [^:]*: Тяга проходит/.test(tx),'next stage is 90 days');
+ // 3. Slip now: stages and their points reset.
+ const sb=[...w.document.querySelectorAll('#app button')].find(b=>/Я курил/.test(b.textContent));sb.click();sb.click();await tick();
+ ok(store(w).smoke.slips.length===1&&typeof store(w).smoke.slips[0].ts==='number','slip saved with time');
+ ok(ad(w)===20,'after slip only quit-day points stay (20), got '+ad(w));
+ tx=app(w);
+ ok(/Этапы восстановления и их очки начинаются заново/.test(tx),'slip message mentions reset');
+
+ // 4. Old data: slip without ts (id holds the time) and quit without quitTs still work.
+ const sl=Date.now()-2*36e5;dom=boot(Object.assign({},base,{quit:old,slips:[{id:'x'+sl,day:dk(new Date(sl))}]}));w=dom.window;tx=await open(dom);
+ ok(/Без курения уже (1|2) ч/.test(tx),'old slip format: time taken from id: '+(tx.match(/Без курения уже [^·]*/)||[''])[0]);
+
+ // 5. Privacy mode hides the card details.
+ dom=boot(Object.assign({},base,{quit:old}),'ru',true);w=dom.window;tx=await open(dom);
+ ok(/Восстановление организма•••/.test(tx),'privacy hides recovery details');
+
+ // 6. "I quit today" stores the exact time.
+ dom=boot(null);w=dom.window;await open(dom);
+ [...w.document.querySelectorAll('#app button')].find(b=>/Я бросаю сегодня/.test(b.textContent)).click();await tick();
+ ok(Math.abs(store(w).smoke.quitTs-Date.now())<5000,'quit time stored');
+ ok(ad(w)===20,'just quit: only "Quit day chosen" points (20), got '+ad(w));
+ if(!process.exitCode)console.log('all passed');
+})();
