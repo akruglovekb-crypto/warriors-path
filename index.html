@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Путь воина — трекер</title>
+<meta name="claude:search" content="Personal life tracker styled as a sci-fi RPG hero screen. Log activity minutes, fitness tests, food, water, sleep, mood, home tidiness, finances and a smoke-free streak; round badges around the hero photo show levels, freshness and rank. Data stays in the browser, with backup to a file. Installable as a phone app (PWA).">
+<meta name="theme-color" content="#050818">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Путь воина">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&amp;family=Exo+2:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1230;--panel:#171c44;--line:#2c3470;--text:#e8ebff;--mute:#9aa3d6;--xp:#ffb347;--glow:#6fd8ff;--ok:#7be0a4;--bad:#ff7a8a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0ff;--panel:#fff;--line:#c9cff0;--text:#171c44;--mute:#5a638f;--xp:#c26a00;--glow:#0a7fb0;--ok:#16794a;--bad:#c0283c;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0e1230;--panel:#171c44;--line:#2c3470;--text:#e8ebff;--mute:#9aa3d6;--xp:#ffb347;--glow:#6fd8ff;--ok:#7be0a4;--bad:#ff7a8a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 1.7rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
+h2{font:700 1.15rem Georgia,serif;margin:24px 0 8px}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.tab{background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:400;padding:6px 2px}
+.tab.on{background:var(--glow);color:#06102a;border-color:var(--glow);font-weight:700}
+.hero{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 14px;box-shadow:0 0 40px -10px var(--glow)}
+.ph{width:min(56vw,220px);aspect-ratio:4/5;border-radius:16px;border:2px solid var(--glow);box-shadow:0 0 24px -6px var(--glow);object-fit:cover;flex:none;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:.9rem;color:var(--mute);padding:10px}
+.hero .info{width:100%;min-width:0}
+.hero b{font:700 1.5rem Georgia,serif;color:var(--glow)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--glow),var(--xp));border-radius:6px;transition:width .5s}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:.85rem;margin-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lv{color:var(--xp);font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}
+label{display:block;font-size:.85rem;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+input,select,textarea,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+input,select,textarea{width:100%;min-width:0}
+.row input,.row select{flex:1 1 120px;width:auto}
+textarea{min-height:90px;font-size:.8rem}
+button{cursor:pointer;background:var(--glow);color:#06102a;border:0;font-weight:700}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:400;min-height:36px;padding:2px 12px}
+:focus-visible{outline:2px solid var(--xp);outline-offset:2px}
+details{margin-top:12px;color:var(--mute);font-size:.9rem}
+summary{cursor:pointer;min-height:32px}
+.pop{color:var(--xp);font-weight:700;min-height:1.5em;margin:4px 0}
+.up{color:var(--ok)}.same{color:var(--mute)}.down{color:var(--bad)}
+.cmp div,.log{padding:6px 0;border-bottom:1px solid var(--line)}
+.log{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.empty{color:var(--mute)}
+.chip{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;color:#06102a}.chip.fresh{background:var(--ok)}.chip.stale{background:var(--xp)}.chip.over{background:var(--bad)}.alert{margin-top:12px;border-color:var(--bad)}
+body{background-image:linear-gradient(rgba(111,216,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(111,216,255,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,.plate,.tab{font-family:Orbitron,"Exo 2","Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.09em}
+h1{font-size:1.3rem;color:var(--glow)}h2{font-size:.95rem;color:var(--glow)}.tab{font-size:.68rem}
+.plate{margin:0 auto 12px;width:max-content;max-width:100%;padding:6px 32px;color:var(--glow);font-weight:700;font-size:1.15rem;cursor:pointer;background:var(--panel);border:1px solid var(--glow);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);text-align:center}
+.plate input{background:transparent;border:0;color:var(--glow);font:inherit;text-transform:uppercase;text-align:center;width:11ch;min-height:0;padding:0}
+.stage{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;align-items:center}
+.slots{display:flex;flex-direction:column;gap:8px}
+.slot{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;box-shadow:0 0 12px -6px var(--glow)}
+.slot small{font:700 .55rem Orbitron,"Exo 2",sans-serif;color:var(--mute)}.slot b{font:700 .95rem Orbitron,"Exo 2",sans-serif}
+.slot.fresh{border-color:var(--ok)}.slot.stale{border-color:var(--xp)}.slot.over{border-color:var(--bad);animation:pulse 1.6s infinite}.slot.empty{opacity:.35;border-style:dashed}
+@keyframes pulse{50%{box-shadow:0 0 14px var(--bad)}}
+@media (prefers-reduced-motion:reduce){.slot.over{animation:none}}
+.pod{position:relative;display:flex;justify-content:center;padding-bottom:16px}
+.pod::after{content:"";position:absolute;bottom:0;left:4%;right:4%;height:24px;border-radius:50%;border:2px solid var(--glow);box-shadow:0 0 22px var(--glow),inset 0 0 14px -4px var(--glow);opacity:.75}
+.pod .ph{width:100%;max-width:230px}
+.hudrow{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center;margin-top:14px}
+.ring{position:relative;width:130px;height:130px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.rtxt b{font:700 .85rem Orbitron,"Exo 2",sans-serif;color:var(--glow);letter-spacing:.06em;text-transform:uppercase}
+.hb{margin-bottom:10px}.hb .meta{margin:0 0 2px;text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
+.tab{font-size:.6rem;letter-spacing:.04em;padding:6px 0}
+
+:root:root:root{--bg:#050818;--panel:#0b1030;--line:#243276;--text:#e8f0ff;--mute:#8d9ad8;--xp:#ffb347;--glow:#5fd4ff;--ok:#6fe3a0;--bad:#ff6b82;color-scheme:dark}
+body{background:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 33% 72%,#cfe6ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 58% 36%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 81% 62%,#bcd4ff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 91% 14%,#fff 50%,transparent 51%),radial-gradient(60% 40% at 85% 8%,rgba(120,60,200,.30),transparent),radial-gradient(70% 50% at 8% 92%,rgba(20,110,200,.26),transparent),#050818;background-size:300px 300px,260px 260px,340px 340px,220px 220px,280px 280px,100% 100%,100% 100%,auto;background-attachment:fixed}
+.card{background:linear-gradient(160deg,rgba(18,28,76,.82),rgba(8,12,36,.88));border-color:rgba(95,212,255,.28)}
+.plate{background:linear-gradient(90deg,transparent,rgba(95,212,255,.2),transparent),var(--panel);text-shadow:0 0 10px var(--glow)}
+.stage{position:relative;padding:18px 10px 12px;border:1px solid rgba(95,212,255,.28);border-radius:16px;background:radial-gradient(ellipse at 50% 62%,rgba(50,100,230,.38),rgba(5,8,24,.35) 72%);box-shadow:inset 0 0 50px rgba(70,120,255,.16)}
+.stage::before,.stage::after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--glow);pointer-events:none}
+.stage::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}.stage::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.slot{border-radius:6px;background:linear-gradient(160deg,rgba(30,60,140,.5),rgba(8,12,40,.9));box-shadow:inset 0 0 12px rgba(95,212,255,.2),0 0 10px -4px var(--glow)}
+.slot.fresh{box-shadow:inset 0 0 12px rgba(111,227,160,.28),0 0 12px -3px var(--ok)}.slot.stale{box-shadow:inset 0 0 12px rgba(255,179,71,.25),0 0 12px -3px var(--xp)}.slot.over{box-shadow:inset 0 0 12px rgba(255,107,130,.3),0 0 12px -3px var(--bad)}
+.pod::before{content:"";position:absolute;left:2%;right:2%;top:-10px;bottom:6px;background:linear-gradient(to top,rgba(95,212,255,.3),transparent 90%);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.hold{position:relative;z-index:1;width:100%;display:flex;justify-content:center;filter:drop-shadow(0 0 10px rgba(95,212,255,.5))}
+.frame{width:100%;max-width:220px;aspect-ratio:4/5;padding:2px;background:linear-gradient(160deg,var(--glow),#7b5cff 60%,var(--glow));clip-path:polygon(0 7%,7% 0,93% 0,100% 7%,100% 93%,93% 100%,7% 100%,0 93%)}
+.fin{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#13306a,#060a22 75%);clip-path:polygon(0 7%,7% 0,93% 0,100% 7%,100% 93%,93% 100%,7% 100%,0 93%)}
+.fin::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(95,212,255,.07) 0 1px,transparent 1px 3px);pointer-events:none}
+.fin .ph{display:block;width:100%;max-width:none;height:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;object-fit:cover}
+.sil{position:relative;display:flex;align-items:center;justify-content:center;height:100%}.sil svg{width:68%;filter:drop-shadow(0 0 6px #5fd4ff)}
+.sil::after{content:"scan pending";position:absolute;bottom:10px;font:700 .55rem Orbitron,"Exo 2",sans-serif;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.ring svg{filter:drop-shadow(0 0 5px var(--glow))}
+.ring::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px dashed rgba(95,212,255,.4);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring::before{animation:none}}
+.tabs{grid-template-columns:repeat(3,1fr)}.tab{font-size:.68rem;letter-spacing:.06em;padding:8px 0}
+.chip.go{background:var(--glow)}.q{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.q small{display:block;color:var(--mute);font-size:.8rem}.q button{min-height:38px;padding:4px 12px}
+.big{font:700 2.4rem Orbitron,"Exo 2",sans-serif;color:var(--glow);margin-top:6px}.ach{opacity:.6}.ach.on{opacity:1;border-color:var(--ok)}
+.lang{display:flex;gap:4px}.lang button{min-width:44px;min-height:44px;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:8px;font:700 .75rem Orbitron,"Exo 2",sans-serif;cursor:pointer}.lang button.on{color:var(--glow);border-color:var(--glow)}
+.top{align-items:center}.top h1{flex:1;margin:0;font-size:1.05rem}
+.pbtn{width:44px;height:44px;border-radius:50%;padding:0;font-size:1.2rem;background:var(--panel);border:1px solid var(--glow)}
+.stage{grid-template-columns:72px 1fr 72px}.bcol{display:flex;flex-direction:column;gap:10px}
+.bw{display:flex;flex-direction:column;align-items:center;gap:3px}
+.bdg{width:64px;height:64px;border-radius:50%;padding:4px;border:0;min-height:0;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px -3px var(--glow)}
+.bi{width:100%;height:100%;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font:700 1.3rem Orbitron,"Exo 2",sans-serif;color:var(--text)}
+.bdg.dim{opacity:.35;filter:grayscale(1)}
+.bl{font:700 .5rem Orbitron,"Exo 2",sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;text-align:center;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgrid .bl{white-space:normal;max-width:104px;line-height:1.2}.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px;margin:12px 0}
+html[lang=ru] .sil::after{content:"скан ожидается"}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div id="navL"></div><h1 id="ttl">Warrior’s Path</h1><div class="lang" id="lang"></div></div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="pop" id="pop" aria-live="polite"></div>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var KEY="star-tracker-v3",OLD="star-tracker-v2";
+var ACTB0=[["morning","Morning routine"],["walk","Walking"],["swim","Swimming"],["home","Home workout"],["rec","Recovery / mobility"]];
+var ACTS=ACTB0.slice();
+var RN=["Novice","Fighter","Warrior","Master","Sovereign","Legend"];
+var TABS=[["overview","Overview"],["daily","Daily"],["tests","Tests"],["photo","Profile"],["finance","Finance"],["missions","Missions"],["health","Health"],["home","Home"]];
+function def(){return{v:3,days:{},
+tests:[{id:"t1",name:"Push-ups",unit:"reps",dir:"max",start:4,marks:[5,7,10,15,20,30]},{id:"t2",name:"Pull-ups",unit:"reps",dir:"max",start:0,marks:[1,3,5,8,10,15]},{id:"t3",name:"100 m swim",unit:"sec",dir:"min",start:null,marks:[240,200,170,150,130]}],
+results:[],photos:[],cfg:{xp:100,goals:{morning:5,walk:4,swim:3,home:3,rec:2},ranks:[0,300,900,2000,4000,8000]}}}
+var st=def(),tab="overview",peek=false;
+function pad(n){return n<10?"0"+n:""+n}
+function dk(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var sel=dk(new Date());
+try{var raw=localStorage.getItem(KEY);
+if(raw){var p=JSON.parse(raw);if(p&&p.v===3)st=p}
+else{var o=localStorage.getItem(OLD);if(o){var q=JSON.parse(o);if(q&&q.v===2){st.tests=q.tests||st.tests;st.results=(q.results||[]).map(function(r){return{id:r.id,testId:r.testId,value:r.value,day:dk(new Date(r.ts))}});st.photos=q.photos||[]}}}}catch(e){}
+if(!st.fin)st.fin={cur:"VND",loan:{start:null,entries:[]},sav:{goal:null,entries:[]}};
+function $(i){return document.getElementById(i)}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var RU={" XP.": " XP.", " XP. Edit exact minutes in Daily.": " XP. Точные минуты можно поправить во вкладке «Дни».", " active min, +": " мин активности, +", " days / week": " дн. в неделю", " kg ±": " кг ±", " logged: +": " записано: +", " ml. Today: ": " мл. Сегодня: ", " points!": " очков!", " points)!": " очков)!", " times / week": " раз в неделю", " unlocked, +": " открыто, +", " · got worse": " · стало хуже", " · leveled up": " · новый уровень", " · no change": " · без изменений", ". Time for a new one.": ". Пора выбрать новую.", ". Use them to prepare.": ". Используй их для подготовки.", "1 = bad, clean it now · 3 = okay · 5 = clean and tidy. Takes about 30 seconds.": "1 = плохо, убирать сейчас · 3 = нормально · 5 = чисто и аккуратно. Займёт около 30 секунд.", "1 Low": "1 Низкая", "3 OK": "3 Норм", "5 Great": "5 Отлично", "A craving is not hunger. Do not swap cigarettes for snacks.": "Тяга — это не голод. Не заменяй сигареты перекусами.", "A slip is not the end. Your total days and best streak stay. Start again tomorrow.": "Срыв — не конец. Общее число дней и лучшая серия сохраняются. Начни снова завтра.", "About you": "О тебе", "Achievements": "Достижения", "Achievements: +": "Достижения: +", "Active days: ": "Активных дней: ", "Active minutes: ": "Активных минут: ", "Activity goals": "Цели по активностям", "Add": "Добавить", "Add a test": "Добавить тест", "Add photo": "Добавить фото", "Add your first photo: it is saved together with your current stats.": "Добавь первое фото: оно сохранится вместе с текущими статами.", "Add zone": "Добавить зону", "Age: ": "Возраст: ", "Air and smell": "Воздух и запахи", "All clear for now. Nice work.": "Пока всё чисто. Отличная работа.", "Already reached. Pick a harder target.": "Уже достигнуто. Выбери цель посложнее.", "Amounts are hidden.": "Суммы скрыты.", "Amounts are visible.": "Суммы видны.", "Armor": "Броня", "Average energy: ": "Средняя энергия: ", "Average mood: ": "Среднее настроение: ", "Back in an hour.": "Вернусь через час.", "Balances stay in your browser only. Log a new balance whenever it changes.": "Балансы хранятся только в твоём браузере. Вноси новый баланс при каждом изменении.", "Bathroom": "Ванная", "Bed time": "Время отбоя", "Between checks every zone slowly gets worse by itself, so the indicator keeps moving even if you skip a day.": "Между проверками каждая зона понемногу ухудшается сама, поэтому индикатор меняется, даже если пропустить день.", "Birth date": "Дата рождения", "Boss HP down by ": "HP босса снизилось на ", "Breakfast": "Завтрак", "Bring back": "Вернуть", "Challenge complete: +": "Испытание выполнено: +", "Challenge created.": "Испытание создано.", "Challenge deleted, no penalty.": "Испытание удалено, без штрафа.", "Challenge title": "Название испытания", "Challenge type": "Тип испытания", "Change over about 4 weeks: ": "Изменение за ~4 недели: ", "Chest, cm": "Грудь, см", "Chest, cm (optional)": "Грудь, см (необязательно)", "Chew gum or sip a bitter herbal tea.": "Пожуй жвачку или выпей горький травяной чай.", "Choose a photo": "Выбрать фото", "Cigarettes per day (before)": "Сигарет в день (раньше)", "Cigarettes per pack": "Сигарет в пачке", "Cleaned": "Убрано", "Clear head": "Ясная голова", "Clutter on surfaces": "Беспорядок на поверхностях", "Comeback": "Возвращение", "Complete": "Выполнено", "Completed": "Завершено", "Consistency": "Регулярность", "Cooked at home this week: ": "Готовил дома на этой неделе: ", "Cooked myself": "Готовил сам", "Cooking goal per week": "Цель по готовке в неделю", "Cooking goal saved.": "Цель по готовке сохранена.", "Copy this text and keep it in your notes or send it to yourself.": "Скопируй этот текст и сохрани в заметках или отправь себе.", "Could not open this photo.": "Не удалось открыть это фото.", "Could not read the data: paste the whole backup.": "Не удалось прочитать данные: вставь резервную копию целиком.", "Could not save: the browser is out of space.": "Не удалось сохранить: в браузере нет места.", "Craving fades": "Тяга проходит", "Craving logged. Beaten so far: ": "Тяга записана. Побеждено всего: ", "Craving toolbox": "Набор против тяги", "Craving — I’m holding on": "Тяга — я держусь", "Create a challenge": "Создать испытание", "Create challenge": "Создать испытание", "Currency": "Валюта", "Currency saved.": "Валюта сохранена.", "Currency, e.g. VND": "Валюта, напр. VND", "Current savings": "Текущие накопления", "Daily": "Дни", "Daily goal": "Цель на день", "Daily quests": "Ежедневные задания", "Daily rhythm: wake, sleep, meals": "Распорядок дня: подъём, сон, еда", "Daily water goal, ml": "Цель по воде в день, мл", "Data backup": "Резервная копия", "Data backup (move to another device)": "Резервная копия (перенос на другое устройство)", "Data loaded.": "Данные загружены.", "Date": "Дата", "Day one starts now.": "Первый день начинается сейчас.", "Days of: ": "Дни: ", "Days per week for each activity. These drive quests and freshness.": "Дней в неделю для каждой активности. От этого зависят задания и свежесть.", "Deadline": "Срок", "Default minutes: ": "Минут по умолчанию: ", "Delete": "Удалить", "Delete entry": "Удалить запись", "Delete last photo": "Удалить последнее фото", "Dinner": "Ужин", "Do the first home check below. The indicator appears after it.": "Пройди первую проверку дома ниже. После неё появится индикатор.", "Done today (": "Сделано сегодня (", "Don’t forget: ": "Не забудь: ", "Drink a glass of water, take a shower or sweat it out.": "Выпей стакан воды, прими душ или выпотей.", "Drink water": "Выпить воды", "Easy full meals when you do not feel like cooking": "Простая полноценная еда, когда не хочется готовить", "Eat something full": "Съесть что-то полноценное", "Edit": "Изменить", "Edit marks": "Изменить отметки", "Edit questions (zones)": "Изменить вопросы (зоны)", "Eggs with vegetables and rice": "Яйца с овощами и рис", "Empty": "Пусто", "Energy (1–5)": "Энергия (1–5)", "Enter a number.": "Введи число.", "Enter a target.": "Введи цель.", "Enter a test name.": "Введи название теста.", "Enter a title.": "Введи название.", "Enter a zone name.": "Введи название зоны.", "Enter an amount.": "Введи сумму.", "Enter hours between 0 and 16.": "Введи часы от 0 до 16.", "Enter your weight.": "Введи свой вес.", "Entry deleted.": "Запись удалена.", "Entry removed.": "Запись убрана.", "Evening check": "Вечерняя проверка", "Evening reminders from (hour)": "Вечерние напоминания с (час)", "Evening starts at hour": "Вечер начинается в (час)", "Every day": "Каждый день", "Everything is on track today. Nice work.": "Сегодня всё по плану. Отличная работа.", "Exercise limits": "Ограничения в упражнениях", "Exercise limits (optional)": "Ограничения в упражнениях (необязательно)", "Exercise on 5 smoke-free days": "Тренировка в 5 дней без курения", "Failed": "Провалено", "Female": "Женский", "Fighter": "Боец", "Finance": "Финансы", "First craving beaten": "Первая тяга побеждена", "First day": "Первый день", "First entry logged.": "Первая запись внесена.", "First week": "Первая неделя", "First week without alcohol": "Первая неделя без алкоголя", "Floor and dust": "Пол и пыль", "Food": "Еда", "Fridge: fresh food, nothing expired": "Холодильник: свежая еда, ничего просроченного", "Full": "Полноценно", "Full: protein + vegetables or fruit + something filling. Empty: only sweets, chips or instant noodles. No calories counted.": "Полноценно: белок + овощи или фрукты + что-то сытное. Пусто: только сладкое, чипсы или лапша быстрого приготовления. Калории не считаются.", "Gender": "Пол", "Gender (optional)": "Пол (необязательно)", "Gets dirty fast": "Быстро пачкается", "Go to bed": "Лечь спать", "Goal amount": "Сумма цели", "Goal follows your weight.": "Цель следует за твоим весом.", "Goal for ": "Цель для ", "Goal in kg, then how far either way still counts as in range.": "Цель в кг, затем допустимое отклонение в обе стороны.", "Goal saved.": "Цель сохранена.", "Goal weight and range": "Целевой вес и диапазон", "Goal weight, kg": "Целевой вес, кг", "Goal: ": "Цель: ", "Groceries logged.": "Продукты записаны.", "Groceries stocked ": "Продукты куплены ", "Groceries: not logged": "Продукты: не записаны", "HERO": "ГЕРОЙ", "Health": "Здоровье", "Height, cm": "Рост, см", "Height: ": "Рост: ", "Hero": "Герой", "Hero class": "Класс героя", "Hero name": "Имя героя", "Hero saved.": "Герой сохранён.", "Hides loan and savings amounts and the smoke-free counter on screen.": "Скрывает на экране суммы долга и накоплений и счётчик дней без курения.", "High": "Высокая", "Higher is better": "Больше — лучше", "Home": "Дом", "Home check": "Проверка дома", "Home check saved. +5 points.": "Проверка дома сохранена. +5 очков.", "Home check updated.": "Проверка дома обновлена.", "Home check: done today": "Проверка дома: сделана сегодня", "Home workout": "Домашняя тренировка", "Home: +": "Дом: +", "Hours slept last night": "Часов сна прошлой ночью", "House cleared": "Дом очищен", "How fast it gets worse": "Как быстро ухудшается", "How is your mood today?": "Какое сегодня настроение?", "Hunger": "Голод", "I quit today": "Я бросаю сегодня", "I skipped this meal": "Я пропустил этот приём пищи", "I smoked": "Я курил", "Idea filled in. Check it and tap Create.": "Идея подставлена. Проверь и нажми «Создать».", "Ideas:": "Идеи:", "In your range: ": "В твоём диапазоне: ", "Intensity": "Интенсивность", "Keep at least one zone.": "Оставь хотя бы одну зону.", "Kitchen and dishes": "Кухня и посуда", "Last photo: ": "Последнее фото: ", "Later": "Позже", "Latest measurements: ": "Последние замеры: ", "Latest: ": "Последнее: ", "Laundry pile": "Куча белья", "Legend": "Легенда", "Light": "Лёгкая", "Load from field": "Загрузить из поля", "Loan — boss HP": "Долг — HP босса", "Log": "Записать", "Log ": "Записать ", "Log a craving and hold on": "Записать тягу и держаться", "Log a slip?": "Записать срыв?", "Log at least two entries to see the trend.": "Внеси хотя бы две записи, чтобы увидеть тренд.", "Log last night": "Записать прошлую ночь", "Log last night’s sleep": "Записать сон прошлой ночи", "Log result": "Записать результат", "Log weight": "Записать вес", "Log your weight": "Запиши свой вес", "Logged.": "Записано.", "Logged. Reset and keep going.": "Записано. Сбрось и продолжай.", "Lower is better": "Меньше — лучше", "Lunch": "Обед", "Make the next meal a full one": "Сделай следующий приём пищи полноценным", "Male": "Мужской", "Manual: I tick it off": "Вручную: я сам отмечаю", "Mark done": "Отметить выполненным", "Marked as cleaned. +10 points.": "Отмечено как убрано. +10 очков.", "Marks updated.": "Отметки обновлены.", "Marks, comma-separated": "Отметки через запятую", "Master": "Мастер", "Meal": "Приём пищи", "Medium": "Средняя", "Message someone, or read the diary of a person a few weeks ahead of you.": "Напиши кому-нибудь или почитай дневник человека, который прошёл на несколько недель дальше тебя.", "Mission complete: ": "Миссия выполнена: ", "Mission failed: ": "Миссия провалена: ", "Missions": "Миссии", "Missions: ": "Миссии: ", "Mood": "Настроение", "Mood (1–5)": "Настроение (1–5)", "Mood logged": "Настроение записано", "Mood saved.": "Настроение сохранено.", "Morning quests": "Утренние задания", "Morning routine": "Утренняя зарядка", "Move: do ten push-ups, take a short run or ride a bike.": "Подвигайся: десять отжиманий, короткая пробежка или велосипед.", "My reason": "Моя причина", "My reasons": "Мои причины", "Name": "Название", "Needs": "Потребности", "New challenges": "Новые испытания", "New hero photo": "Новое фото героя", "New rank: ": "Новый ранг: ", "New zone": "Новая зона", "Next rank": "Следующий ранг", "No active challenges. Pick an idea or create your own below.": "Нет активных испытаний. Выбери идею или создай своё ниже.", "No cigarettes, lighters or ashtrays at home": "Дома нет сигарет, зажигалок и пепельниц", "No cooking goal": "Без цели по готовке", "No date yet? Prepare below: reasons, support, a clean home. Each one is an achievement.": "Даты пока нет? Подготовься ниже: причины, поддержка, чистый дом. Каждый шаг — достижение.", "No entries yet": "Записей пока нет", "No entries yet. Fill in a day above.": "Записей пока нет. Заполни день выше.", "No entries yet. Log your weight to see the trend.": "Записей пока нет. Запиши вес, чтобы увидеть тренд.", "No goal": "Без цели", "Noodle soup with extra vegetables and an egg": "Суп с лапшой, овощами и яйцом", "Not logged today": "Сегодня не записано", "Notes": "Заметки", "Nothing to do yet. Set goals in Profile.": "Пока нечего делать. Задай цели в профиле.", "Novice": "Новичок", "Numbers separated by commas. Higher is better.": "Числа через запятую. Больше — лучше.", "Numbers separated by commas. Lower time is better.": "Числа через запятую. Меньше время — лучше.", "Nutrition": "Питание", "One month": "Один месяц", "One tap in Needs": "Одно нажатие в «Потребностях»", "One year": "Один год", "Open": "Открыть", "Open Finance": "Открыть «Финансы»", "Open Home": "Открыть «Дом»", "Open Needs": "Открыть «Потребности»", "Open Profile": "Открыть профиль", "Open Tests": "Открыть «Тесты»", "Open quest log (": "Открыть журнал заданий (", "Open your reasons below and read them.": "Открой свои причины ниже и перечитай их.", "Optional, e.g. sore knee": "Необязательно, напр. болит колено", "Ordered or ready-made": "Заказано или готовое", "Original amount": "Первоначальная сумма", "Other": "Другое", "Overview": "Обзор", "Penalty if missed (points)": "Штраф за пропуск (очки)", "Photo and stats saved.": "Фото и статы сохранены.", "Photo progress": "Фото-прогресс", "Pick a deadline from today on.": "Выбери срок, начиная с сегодняшнего дня.", "Pick your date": "Выбери дату", "Points": "Очки", "Points per test level": "Очков за уровень теста", "Postponed (": "Отложено (", "Price per pack": "Цена пачки", "Privacy mode": "Режим приватности", "Privacy mode: OFF (tap to turn on)": "Режим приватности: ВЫКЛ (нажми, чтобы включить)", "Privacy mode: ON (tap to turn off)": "Режим приватности: ВКЛ (нажми, чтобы выключить)", "Profile": "Профиль", "Pull-ups": "Подтягивания", "Push-ups": "Отжимания", "Put on loud music and play your favorite song.": "Включи громкую музыку и любимую песню.", "Quick log: ": "Быстрая запись: ", "Quit day": "День отказа", "Quit day chosen": "День отказа выбран", "Quit day set.": "День отказа задан.", "Range, kg": "Диапазон, кг", "Rank thresholds": "Пороги рангов", "Rank thresholds (6 numbers)": "Пороги рангов (6 чисел)", "Rank thresholds need exactly 6 numbers.": "Для порогов рангов нужно ровно 6 чисел.", "Rate your apartment, 30 seconds": "Оцени квартиру, 30 секунд", "Reach ": "Достичь ", "Reach 3 days again after a slip": "Снова набрать 3 дня после срыва", "Ready-made salad plus boiled eggs or canned fish": "Готовый салат, варёные яйца или рыбные консервы", "Really delete?": "Точно удалить?", "Really replace data?": "Точно заменить данные?", "Reasons written": "Причины записаны", "Recent days": "Последние дни", "Recent meals were mostly empty or so-so. Add protein and vegetables.": "Последние приёмы пищи были в основном пустыми или так себе. Добавь белок и овощи.", "Recovery / mobility": "Восстановление / мобильность", "Redo home check": "Повторить проверку дома", "Regularity XP (1 per active minute): ": "XP за регулярность (1 за минуту): ", "Remaining balance": "Остаток долга", "Remove": "Убрать", "Removed.": "Убрано.", "Restock the fridge": "Пополнить холодильник", "Result removed.": "Результат убран.", "Result, ": "Результат, ", "Result: ": "Результат: ", "Retest every": "Пересдавать каждые", "Retest every (days)": "Пересдавать каждые (дней)", "Retest: ": "Пересдача: ", "Reward (points)": "Награда (очки)", "Rhythm saved.": "Распорядок сохранён.", "Rice with fish or chicken and a vegetable side": "Рис с рыбой или курицей и овощами", "Save": "Сохранить", "Save currency": "Сохранить валюту", "Save entry": "Сохранить запись", "Save home check": "Сохранить проверку дома", "Saved.": "Сохранено.", "Saved. ": "Сохранено. ", "Savings — treasury": "Накопления — казна", "Set original loan amount": "Задать первоначальную сумму долга", "Set quit day": "Задать день отказа", "Set savings goal": "Задать цель накоплений", "Settings saved.": "Настройки сохранены.", "Settings: points, ranks, reminders": "Настройки: очки, ранги, напоминания", "Settings: reasons, numbers, quit day": "Настройки: причины, числа, день отказа", "Show backup": "Показать копию", "Skip alcohol for the first weeks. It weakens willpower.": "Не пей алкоголь первые недели. Он ослабляет силу воли.", "Skip today": "Пропустить сегодня", "Skipped for today, no penalty.": "Пропущено на сегодня, без штрафа.", "Sleep": "Сон", "Sleep logged": "Сон записан", "Sleep logged.": "Сон записан.", "Slowly": "Медленно", "Smoke-free": "Без курения", "Snack": "Перекус", "So-so": "Так себе", "Soup with meat or tofu and plenty of greens": "Суп с мясом или тофу и зеленью", "Source": "Источник", "Sovereign": "Властелин", "Stock up on groceries": "Купить продукты", "Stocked up": "Запасено", "Sweat it out": "Выпотеть", "Swim 3 days": "Плавание 3 дня", "Swimming": "Плавание", "Takes five seconds": "Займёт пять секунд", "Target (days or result)": "Цель (дни или результат)", "Target: ": "Цель: ", "Tell a person or join a support group": "Расскажи близкому или вступи в группу поддержки", "Test added. Set its marks next.": "Тест добавлен. Теперь задай его отметки.", "Test date": "Дата теста", "Test levels reached: ": "Достигнуто уровней тестов: ", "Test name": "Название теста", "Test result: ": "Результат теста: ", "Tests": "Тесты", "The first days can bring dizziness, poor sleep or stomach upsets. If it feels severe, talk to a doctor.": "Первые дни могут принести головокружение, плохой сон или проблемы с желудком. Если это тяжело — обратись к врачу.", "This week": "Эта неделя", "Tidy need": "Нужда в уборке", "Tidy need, last checks (lower is better)": "Нужда в уборке, последние проверки (меньше — лучше)", "Tidy: ": "Чистота: ", "Time to train — skills are fading": "Пора тренироваться — навыки угасают", "Title (optional for auto challenges)": "Название (необязательно для авто-испытаний)", "Today: ": "Сегодня: ", "Today’s quests": "Задания на сегодня", "Told someone": "Рассказал близким", "Total points: ": "Всего очков: ", "Toughest days passed": "Самые трудные дни позади", "Treasury up by ": "Казна выросла на ", "Trend chart": "График тренда", "Two weeks": "Две недели", "Type": "Тип", "Undo": "Отменить", "Undo last": "Отменить последнее", "Undo last entry": "Отменить последнюю запись", "Undo last meal": "Отменить последний приём пищи", "Undo last result": "Отменить последний результат", "Unit": "Единица", "Update": "Обновить", "Update loan balance": "Обновить остаток долга", "Update photo": "Обновить фото", "Update savings": "Обновить накопления", "Use suggestion": "Принять подсказку", "Waist, cm": "Талия, см", "Waist, cm (optional)": "Талия, см (необязательно)", "Wait ten minutes. The wave passes.": "Подожди десять минут. Волна пройдёт.", "Wake time": "Время подъёма", "Wake up": "Проснуться", "Walk 5 days": "Прогулки 5 дней", "Walking": "Прогулка", "Warrior": "Воин", "Water": "Вода", "Water goal reached": "Цель по воде достигнута", "Week starts ": "Неделя начинается ", "Weight": "Вес", "Weight logged.": "Вес записан.", "Weight, kg": "Вес, кг", "What changed since ": "Что изменилось с ", "Why am I doing all this? In my own words.": "Зачем я всё это делаю? Своими словами.", "Why do I quit? In my own words.": "Почему я бросаю? Своими словами.", "Write why you quit": "Напиши, почему бросаешь", "Your photo": "Твоё фото", "Your reasons: ": "Твои причины: ", "Zone added.": "Зона добавлена.", "Zone removed.": "Зона убрана.", "at this pace: ~": "в таком темпе: ~", "e.g. Balcony, desk, bed": "напр. балкон, стол, кровать", "e.g. Prepare the monthly training": "напр. подготовить ежемесячное обучение", "e.g. Warrior-Teacher": "напр. Воин-Учитель", " (min)": " (мин)", " day": " дн.", " days": " дн.", " days ago": " дн. назад", " days left": " дн. осталось", " days since last ": " дн. с последнего: ", " days since last test": " дн. с последнего теста", " days since the last entry": " дн. с последней записи", " days since the last one": " дн. с последней", " days since the last shop": " дн. с последней закупки", " days, ": " дн., ", " done": " выполнено", " empty": " пусто", " h since last meal": " ч с последнего приёма пищи", " h since your last meal": " ч с последнего приёма пищи", " hours smoke-free": " ч без курения", " if done": " если сделать", " if missed": " если пропустить", " kg from goal": " кг до цели", " left": " осталось", " logged as skipped.": " отмечено как пропущенное.", " logged.": " записано.", " min": " мин", " min logged": " мин записано", " ml today": " мл сегодня", " months (": " мес. (", " more this week, ": " ещё на этой неделе, ", " open": " открыто", " open)": " открыто)", " points": " очк.", " points)": " очк.)", " pts": " очк.", " pts if missed": " очк. при пропуске", " since last entry": " с последней записи", " test": " тест", ", target: ": ", цель: ", "1 smoke-free day": "1 день без курения", "10 cravings beaten": "10 побеждённых тяг", "100 m swim": "Заплыв 100 м", "14 smoke-free days": "14 дней без курения", "3 smoke-free days": "3 дня без курения", "30 smoke-free days": "30 дней без курения", "365 smoke-free days": "365 дней без курения", "50 cravings beaten": "50 побеждённых тяг", "7 smoke-free days": "7 дней без курения", "7-day average: ": "Среднее за 7 дней: ", "90 smoke-free days": "90 дней без курения", ": goal updated.": ": цель обновлена.", ": new level ": ": новый уровень ", "all clear": "всё чисто", "all marks reached": "все отметки достигнуты", "all time: ": "за всё время: ", "balance is not going down yet": "баланс пока не снижается", "best streak: ": "лучшая серия: ", "best: ": "лучшее: ", "current streak": "текущая серия", "days until your quit day, ": "дн. до дня отказа, ", "done today": "сделано сегодня", "due ": "срок ", "expires today": "истекает сегодня", "expires tomorrow": "истекает завтра", "getting stale": "устаревает", "goal at risk: ": "цель под угрозой: ", "goal suggested from your weight": "цель предложена по твоему весу", "goal: ": "цель: ", "just ate": "только что поел", "low quality": "низкое качество", "minutes logged in this period: ": "минут записано за период: ", "must do today": "обязательно сегодня", "needs ": "нужно: ", "needs attention": "требует внимания", "needs tidying": "нужна уборка", "next mark: ": "следующая отметка: ", "no activity": "нет активности", "no data": "нет данных", "no data (3 days)": "нет данных (3 дня)", "no goal": "нет цели", "no goal set": "цель не задана", "no meal logged": "приём пищи не записан", "no penalty": "без штрафа", "not logged today": "сегодня не записано", "not started": "не начато", "not started yet": "ещё не начато", "now ": "сейчас ", "paid off: ": "выплачено: ", "progress: ": "прогресс: ", "recent: ": "недавно: ", "saved: ": "накоплено: ", "savings are not growing yet": "накопления пока не растут", "set your marks": "задай отметки", "test:": "тест:", "this week: ": "на этой неделе: ", "total smoke-free days: ": "всего дней без курения: ", "under control": "под контролем", "waist": "талия", "scan pending": "скан ожидается", "Recent": "Недавние", "reps": "повт.", "sec": "сек", "behind": "отстаю", "daily": "ежедневно", "tonight": "вечером", "recommended": "рекомендуется", "weekly": "еженедельно", "unlocked": "открыто", "MORN": "ЗАР", "WALK": "ПРОГ", "SWIM": "ПЛАВ", "HOME": "ДОМ", "RECO": "ВОСС", "PUSH": "ОТЖ", "PULL": "ПОДТ", "100M": "100М", "Warrior’s Path": "Путь воина", "Warrior's Path": "Путь воина"};
+function LANG(){return (st&&st.cfg&&st.cfg.lang)||"ru"}
+Object.assign(RU,{"Physical":"Физика","Intellect":"Интеллект","Leadership":"Лидерство","Appearance":"Внешность","Language":"Язык","← Back":"← Назад","Start":"Старт","Preparation":"Подготовка","Discipline":"Дисциплина","Charts":"Графики","Add skill":"Добавить навык","Delete skill":"Удалить навык","Weekly minutes":"Минуты по неделям","Weight":"Вес","All needs":"Все потребности","No skills yet. Add the first one below.":"Навыков пока нет. Добавь первый ниже.","Goals met, last 7 days":"Цели выполнены за 7 дней","Skipped today":"Пропущено сегодня","Failed missions":"Проваленные миссии","Discipline is automatic: it counts how well you keep your weekly goals. It cannot be edited.":"Дисциплина считается автоматически: насколько ты выполняешь недельные цели. Её нельзя править.","English lessons":"Английский язык","Vietnamese":"Вьетнамский","Piano":"Пианино","Reading":"Чтение","Teacher observations":"Наблюдения уроков","Prepare monthly training":"Подготовка ежемесячного тренинга","Attend training":"Посещение тренингов","Skincare":"Уход за кожей","Grooming":"Уход за собой","Posture":"Осанка","e.g. English lessons":"напр. английский язык","e.g. Teacher observations":"напр. наблюдения уроков","e.g. Skincare":"напр. уход за кожей","wk":"нед.","Chart":"График","Goal at risk: ":"Под угрозой: ","ml":"мл","Weekly goal":"Цель на неделю","Full day entry":"Весь день целиком"," of ":" из ","lv":"ур.","active":"акт.","h":"ч","Start game":"Начать игру","Look around first":"Сначала осмотреться","Your path begins when you press Start. Until then the app is in preparation: nothing fades, no penalties, no days are counted. Set it up first, press Start when you are ready.":"Твой путь начнётся, когда ты нажмёшь «Начать игру». До этого приложение в режиме подготовки: ничего не угасает, штрафов нет, дни не считаются. Сначала настрой всё, потом нажми «Начать игру».","Preparation mode: the game has not started. Nothing fades, no penalties yet.":"Режим подготовки: игра ещё не началась. Ничего не угасает, штрафов пока нет.","The game has started. Day 1.":"Игра началась. День 1.","Day ":"День ","started ":"старт ","fresh":"в норме","overdue":"просрочено","Morning":"Утро"});
+Object.assign(RU,{"Save backup file":"Сохранить файл копии","Load from file":"Загрузить из файла","Last backup: ":"Последняя копия: ","never":"ещё не было","today":"сегодня","Backup saved.":"Копия сохранена.","Save a backup":"Сохранить резервную копию","Your data lives only on this phone. Save a file once a week: to Files, Google Drive or send it to yourself.":"Данные хранятся только на этом телефоне. Раз в неделю сохраняй файл: в «Файлы», на Google Диск или отправь себе.","Text backup (copy and paste)":"Копия текстом (скопировать и вставить)","No backup yet":"Копии ещё не было"," days since the last backup":" дн. с последней копии","Tap again to replace all data with this file.":"Нажми ещё раз, чтобы заменить все данные этим файлом.","Replace data with this file":"Заменить данные этим файлом","This is not a Warrior’s Path backup.":"Это не файл копии «Пути воина».","Open backup":"Открыть копию"});
+var RUKEYS=Object.keys(RU).sort(function(a,b){return b.length-a.length}),RURE=null;
+function esc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+(function(){var parts=RUKEYS.map(function(k){var p=esc(k);if(/^[A-Za-z0-9]/.test(k))p="(?<![A-Za-z0-9])"+p;if(/[A-Za-z0-9]$/.test(k))p=p+"(?![A-Za-z])";return p});RURE=new RegExp(parts.join("|"),"g")})();
+function T(x){if(!x||!/[A-Za-z]/.test(x))return x;return x.replace(RURE,function(m){return RU[m]})}
+var busy=false;
+function trNode(n){if(LANG()!=="ru")return;
+if(n.nodeType===3){var p=n.parentNode;if(p&&(p.nodeName==="SCRIPT"||p.nodeName==="STYLE"))return;var v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+if(n.nodeType!==1||n.nodeName==="SCRIPT"||n.nodeName==="STYLE")return;
+["placeholder","aria-label","title"].forEach(function(a){if(n.hasAttribute(a)){var o=n.getAttribute(a),v=T(o);if(v!==o)n.setAttribute(a,v)}});
+for(var c=n.firstChild;c;c=c.nextSibling)trNode(c)}
+function trAll(){if(LANG()!=="ru")return;busy=true;try{trNode(document.body)}finally{busy=false}}
+try{new MutationObserver(function(){if(busy)return;trAll()}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]})}catch(e){}
+function langBar(){var L=$("lang"),N=$("navL");L.textContent="";N.textContent="";
+var ov=tab==="overview"||(!st.start&&!peek);
+if(!ov){var bk=btn("← Back","ghost",function(){go(parent())});bk.style.minHeight="44px";N.appendChild(bk)}
+else if(st.start||peek){var pb=h("button","pbtn","👤");pb.type="button";pb.setAttribute("aria-label","Profile");pb.onclick=function(){go("photo")};L.appendChild(pb)}
+var tt=LANG()==="ru"?"Путь воина":"Warrior’s Path";
+var nm={phys:"Physical",disc:"Discipline",charts:"Charts",nds:"Needs",daily:"Daily",tests:"Tests",photo:"Profile",finance:"Finance",missions:"Missions",health:"Health",home:"Home"};
+var nmv=ov?tt:tab==="act"?((ACTS.filter(function(x){return x[0]===curAct})[0]||[0,""])[1]):tab==="tst"?((st.tests.filter(function(x){return x.id===curTest})[0]||{name:""}).name):nm[tab];if(!ov&&tab==="br")nmv=BRN[curBr].n;if(!ov&&tab==="need")nmv={food:"Food",water:"Water",sleep:"Sleep",mood:"Mood"}[curNeed];$("ttl").textContent=ov?tt:(LANG()==="ru"?T(nmv):nmv);document.documentElement.lang=LANG();document.title=LANG()==="ru"?"Путь воина — трекер":"Warrior’s Path — Tracker"}
+
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function msg(t){$("pop").textContent=t;trAll()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){msg("Could not save: the browser is out of space.")}}
+function LC(){return LANG()==="ru"?"ru-RU":"en-GB"}
+function fd(k){var a=k.split("-");return new Date(+a[0],a[1]-1,+a[2]).toLocaleDateString(LC(),{day:"2-digit",month:"short",year:"numeric"})}
+function weekDays(){var d=new Date(),dw=(d.getDay()+6)%7,o=[];for(var i=0;i<7;i++)o.push(dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()-dw+i)));return o}
+function mins(e,a){return e?(+e.m[a]||0):0}
+function dtot(e){var s=0;ACTS.forEach(function(a){s+=mins(e,a[0])});return s}
+function keys(){return Object.keys(st.days).sort()}
+function xp(){var s=0;keys().forEach(function(k){s+=dtot(st.days[k])});return s}
+function aDays(a){return keys().filter(function(k){return mins(st.days[k],a)>0}).length}
+function aMin(a){var s=0;keys().forEach(function(k){s+=mins(st.days[k],a)});return s}
+function best(t){var v=st.results.filter(function(r){return r.testId===t.id}).map(function(r){return r.value});if(t.start!=null)v.push(t.start);if(!v.length)return null;return t.dir==="max"?Math.max.apply(null,v):Math.min.apply(null,v)}
+function tlv(t,b){if(b==null)return 0;return t.marks.filter(function(m){return t.dir==="max"?b>=m:b<=m}).length}
+function mdelta(){var d=0;(st.missions||[]).forEach(function(m){if(m.done)d+=m.reward;else if(m.failed)d-=m.penalty});return d}
+function pts(){var p=xp();st.tests.forEach(function(t){p+=elv(t)*st.cfg.xp});return Math.max(0,p+mdelta()+adelta()+hdelta())}
+function rk(p){var i=0;st.cfg.ranks.forEach(function(v,k){if(p>=v)i=k});return i}
+function fmt(v,t){return v==null?"—":v+" "+t.unit}
+function today0(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function ago(k){var a=k.split("-");return Math.max(0,Math.round((today0()-new Date(+a[0],a[1]-1,+a[2]))/86400000))}
+function lastAct(a){var ks=keys().filter(function(k){return mins(st.days[k],a)>0});return ks.length?ks[ks.length-1]:null}
+function lastTest(t){var d=st.results.filter(function(r){return r.testId===t.id}).map(function(r){return r.day}).sort();return d.length?d[d.length-1]:null}
+function status(age,ok,lim){if(!st.start)return{c:"none",t:"not started",p:0,age:age};if(age==null)return{c:"none",t:"not started",p:0,age:null};var o={age:age};if(age<=ok){o.c="fresh";o.t="fresh";o.p=0}else if(age<=lim){o.c="stale";o.t="getting stale";o.p=0}else{o.c="over";o.t="overdue";o.p=1+Math.floor((age-lim)/lim)}return o}
+function hst(a){var g=st.cfg.goals[a];if(!g)return{c:"none",t:"no goal",p:0,age:null};var l=lastAct(a),iv=Math.max(1,Math.round(7/g));return status(l?ago(l):null,iv+1,iv*3)}
+function tst(t){var R=st.cfg.retest||30,l=lastTest(t);return status(l?ago(l):null,R,R*2)}
+function elv(t){return Math.max(0,tlv(t,best(t))-tst(t).p)}
+function agoTxt(s,w){return s.age==null?"not started yet":s.age===0?"done today":s.age+" days since last "+w}
+function stLine(c,s,w){if(s.c==="none"&&s.age==null&&w==="test")return;var d=h("div","top");d.style.marginTop="8px";d.appendChild(h("span","empty",agoTxt(s,w)));if(s.c!=="none")d.appendChild(h("span","chip "+s.c,s.t));c.appendChild(d)}
+function bar(pct){var b=h("div","bar"),f=h("i");f.style.width=Math.max(0,Math.min(100,pct))+"%";b.appendChild(f);return b}
+function row2(c,a,b){var m=h("div","meta");m.appendChild(h("span","",a));if(b!=null)m.appendChild(h("span","",b));c.appendChild(m)}
+function btn(t,cls,fn){var b=h("button",cls||"",t);b.type="button";b.onclick=fn;return b}
+function two(lbl,node){var d=h("div");var l=h("label","",lbl);l.appendChild(node);d.appendChild(l);return d}
+
+function startCard(A,full){var c=h("div","card"+(full?"":" alert"));
+if(full){c.style.textAlign="center";c.style.marginTop="24px";c.appendChild(h("h2","","Warrior’s Path"));var p=h("p","empty","Your path begins when you press Start. Until then the app is in preparation: nothing fades, no penalties, no days are counted. Set it up first, press Start when you are ready.");c.appendChild(p)}
+else c.appendChild(h("div","empty","Preparation mode: the game has not started. Nothing fades, no penalties yet."));
+var r=h("div","row");r.style.justifyContent=full?"center":"flex-start";r.appendChild(btn("Start game","",function(){st.start=dk(new Date());save();peek=false;tab="overview";render();msg("The game has started. Day 1.")}));
+if(full)r.appendChild(btn("Look around first","ghost",function(){peek=true;render()}));c.appendChild(r);A.appendChild(c)}
+var PAR={phys:"overview",daily:"phys",tests:"phys",act:"phys",tst:"phys",br:"overview",disc:"overview",charts:"overview",nds:"overview",need:"nds"},lastTab="overview";
+function parent(){if(tab==="act"&&actBr(curAct)!=="phys"){curBr=actBr(curAct);return"br"}return PAR[tab]||"overview"}
+function go(t){tab=t;msg("");render()}
+function stc(c){return c==="fresh"?"var(--ok)":c==="stale"?"var(--xp)":c==="over"?"var(--bad)":"var(--mute)"}
+function badge(o){var w=h("div","bw"),b=h("button","bdg"+(o.dim?" dim":""));b.type="button";b.style.background="conic-gradient("+o.col+" "+Math.round(Math.max(0,Math.min(100,o.pct))*3.6)+"deg,var(--line) 0)";b.appendChild(h("span","bi",o.ic));b.setAttribute("aria-label",o.lb);if(o.fn&&!o.dim)b.onclick=o.fn;else b.disabled=true;w.appendChild(b);w.appendChild(h("small","bl",o.lb));return w}
+function bcol(a){var c=h("div","bcol");a.forEach(function(x){c.appendChild(badge(x))});return c}
+function brSt(pf){var D=dq(),f=function(x){return pf.some(function(p){return x.id.indexOf(p)===0})},o=D.open.filter(f),d=D.done.filter(f),tot=o.length+d.length,col="var(--ok)";
+if(o.some(function(x){return x.c==="over"}))col="var(--bad)";else if(o.length)col="var(--xp)";return{col:col,pct:tot?d.length/tot*100:100}}
+function branches(){var fs=0,fn=0,worst="fresh";function fr(q){if(q.c!=="none"){fn++;fs+=q.c==="fresh"?1:q.c==="stale"?.5:0;if(q.c==="over")worst="over";else if(q.c==="stale"&&worst!=="over")worst="stale"}}
+ACTS.forEach(function(a){fr(hst(a[0]))});st.tests.forEach(function(t){fr(tst(t))});
+var ne=brSt(["need:"]),ho=brSt(["home:"]),fi=brSt(["chk:loan","chk:sav"]),S=smk(),fe=st.fin.loan.entries.length||st.fin.sav.entries.length;
+var gp=grpStat(ACTB("phys"),st.tests);
+function bst(b){var g=grpStat(ACTB(b),[]);return{ic:BRN[b].ic,lb:BRN[b].n,pct:g.pct,col:g.col,fn:function(){curBr=b;go("br")}}}
+var D=disc(),dc=!st.start||!D.g?"var(--mute)":D.pct>=70?"var(--ok)":D.pct>=40?"var(--xp)":"var(--bad)";
+return[{ic:"💪",lb:"Physical",pct:gp.pct,col:gp.col,fn:function(){go("phys")}},
+{ic:"🍽",lb:"Needs",pct:ne.pct,col:ne.col,fn:function(){go("nds")}},
+{ic:"🏠",lb:"Home",pct:ho.pct,col:ho.col,fn:function(){go("home")}},
+{ic:S.set&&!S.future?(st.profile&&st.profile.priv?"•":String(S.total)):"🫁",lb:"Health",pct:S.set&&!S.future?Math.min(100,S.total/30*100):0,col:S.set?(S.future?"var(--xp)":"var(--ok)"):"var(--mute)",fn:function(){hsub="smoke";go("health")}},
+{ic:"💰",lb:"Finance",pct:fe?fi.pct:0,col:fe?fi.col:"var(--mute)",fn:function(){go("finance")}},
+bst("int"),bst("lead"),bst("look"),
+{ic:"🛡",lb:"Discipline",pct:D.pct,col:dc,fn:function(){go("disc")}},
+{ic:"📈",lb:"Charts",pct:100,col:"var(--glow)",fn:function(){go("charts")}}]}
+function langCard(A){var c=h("div","card");c.appendChild(h("div","lv","Language"));var r=h("div","row");["ru","en"].forEach(function(l){r.appendChild(btn(l==="ru"?"Русский":"English",LANG()===l?"":"ghost",function(){st.cfg.lang=l;save();render()}))});c.appendChild(r);A.appendChild(c)}
+function ovr(A){var BR=branches();
+var P=pts(),i=rk(P),r=st.cfg.ranks,last=st.photos[st.photos.length-1],wk=weekDays();
+(function(){
+var nm=h("div","plate",st.cfg.name||"HERO");A.appendChild(nm);if(st.profile&&st.profile.cls){var cl=h("div","meta",st.profile.cls);cl.style.justifyContent="center";A.appendChild(cl)}
+function sl(arr){var c=h("div","slots");for(var j=0;j<5;j++){var x=arr[j],q=h("div","slot"+(x?" "+x.c:" empty"));if(x){q.appendChild(h("small","",x.ab));q.appendChild(h("b","","L"+x.lv))}c.appendChild(q)}return c}
+var SL=ACTS.map(function(a){var d=aDays(a[0]),q=hst(a[0]);return{ab:a[1].replace(/[^A-Za-z]/g,"").slice(0,4).toUpperCase(),lv:Math.max(1,Math.floor(Math.sqrt(d/2))+1-q.p),c:q.c}});
+var SR=st.tests.slice(0,5).map(function(t){return{ab:t.name.replace(/[^A-Za-z0-9]/g,"").slice(0,4).toUpperCase(),lv:elv(t),c:tst(t).c}});
+var stg=h("div","stage"),pod=h("div","pod"),ph;
+if(last){ph=h("img","ph");ph.src=last.data;ph.alt="Your photo"}else{ph=h("div","sil");ph.innerHTML='<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="rgba(95,212,255,.12)" stroke="#5fd4ff" stroke-width="1.4" stroke-linejoin="round"><circle cx="50" cy="16" r="9"/><path d="M34 30q16-6 32 0l5 6 7 34-6 3-6-26-2 30 3 40h-9l-4-38h-4l-4 38h-9l3-40-2-30-6 26-6-3 7-34z"/></g></svg>'}
+var hold=h("div","hold"),fm=h("div","frame"),fi=h("div","fin");fi.appendChild(ph);fm.appendChild(fi);hold.appendChild(fm);pod.appendChild(hold);stg.appendChild(bcol(BR.slice(0,5)));stg.appendChild(pod);stg.appendChild(bcol(BR.slice(5)));A.appendChild(stg);
+var fb=h("div","row");fb.style.justifyContent="center";fb.appendChild(btn(last?"Update photo":"Add photo","ghost",function(){tab="photo";msg("");render()}));A.appendChild(fb);
+if(!st.start)startCard(A,false);var mq=dq().open.length,mb2=btn("Missions"+(mq?" ("+mq+")":""),"ghost",function(){go("missions")});mb2.style.width="100%";mb2.style.marginTop="8px";A.appendChild(mb2);var fs=0,fn=0;function fr(q){if(q.c!=="none"){fn++;fs+=q.c==="fresh"?1:q.c==="stale"?.5:0}}
+ACTS.forEach(function(a){fr(hst(a[0]))});st.tests.forEach(function(t){fr(tst(t))});
+var gs=0,gt=0;ACTS.forEach(function(a){var g=st.cfg.goals[a[0]];if(g){gt+=g;gs+=Math.min(g,wk.filter(function(k){return mins(st.days[k],a[0])>0}).length)}});
+var row=h("div","hudrow"),ring=h("div","ring"),NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 120 120");
+var pc=i<5?(P-r[i])/(r[i+1]-r[i]):1,C=2*Math.PI*50;
+[["var(--line)",0],["var(--glow)",1]].forEach(function(z){var c=document.createElementNS(NS,"circle");c.setAttribute("cx",60);c.setAttribute("cy",60);c.setAttribute("r",50);c.setAttribute("fill","none");c.style.stroke=z[0];c.setAttribute("stroke-width",9);if(z[1]){c.setAttribute("stroke-dasharray",C);c.setAttribute("stroke-dashoffset",C*(1-Math.max(0,Math.min(1,pc))));c.setAttribute("stroke-linecap","round")}sv.appendChild(c)});
+ring.appendChild(sv);var rt=h("div","rtxt");rt.appendChild(h("b","",RN[i]));rt.appendChild(h("small","empty",P+" pts"));ring.appendChild(rt);row.appendChild(ring);
+var pn=h("div");function hb(l,v,t){var d=h("div","hb"),m=h("div","meta");m.appendChild(h("span","",l));m.appendChild(h("span","",t));d.appendChild(m);d.appendChild(bar(v));pn.appendChild(d)}
+var hv=fn?fs/fn*100:100,av=gt?gs/gt*100:0;
+hb("Health",hv,Math.round(hv)+"%");hb("Armor",av,Math.round(av)+"%");hb("Next rank",pc*100,i<5?(r[i+1]-P)+" pts":"max");
+row.appendChild(pn);A.appendChild(row)})();
+quests(A,wk);
+A.appendChild(h("h2","","Points"));
+var tl=0;st.tests.forEach(function(t){tl+=elv(t)});
+c=h("div","card");row2(c,"Regularity XP (1 per active minute): "+xp());row2(c,"Test levels reached: "+tl+" × "+st.cfg.xp+" = "+tl*st.cfg.xp);var md=mdelta();row2(c,"Missions: "+(md<0?"−":"+")+Math.abs(md));row2(c,"Home: +"+hdelta());row2(c,"Achievements: +"+adelta());row2(c,"Total points: "+P);A.appendChild(c);
+var en=[],mo=[];keys().forEach(function(k){var e=st.days[k];if(+e.energy)en.push(+e.energy);if(+e.mood)mo.push(+e.mood)});
+function av(a){return a.length?(a.reduce(function(x,y){return x+y},0)/a.length).toFixed(1):"—"}
+c=h("div","card");row2(c,"Average energy: "+av(en),"Average mood: "+av(mo));A.appendChild(c);
+}
+
+
+var curBr="int",curNeed="food";
+var BRN={int:{n:"Intellect",ic:"🧠",ideas:["English lessons","Vietnamese","Piano","Reading"],ph:"e.g. English lessons"},lead:{n:"Leadership",ic:"👑",ideas:["Teacher observations","Prepare monthly training","Attend training"],ph:"e.g. Teacher observations"},look:{n:"Appearance",ic:"✨",ideas:["Skincare","Grooming","Posture"],ph:"e.g. Skincare"}};
+function actBr(k){var x=st.skills.filter(function(y){return y.k===k})[0];return x?x.b:"phys"}
+function ACTB(b){return ACTS.filter(function(a){return actBr(a[0])===b})}
+function grpStat(acts,tests){var fs=0,fn=0,worst="fresh";function fr(q){if(q.c!=="none"){fn++;fs+=q.c==="fresh"?1:q.c==="stale"?.5:0;if(q.c==="over")worst="over";else if(q.c==="stale"&&worst!=="over")worst="stale"}}
+acts.forEach(function(a){fr(hst(a[0]))});(tests||[]).forEach(function(t){fr(tst(t))});return{pct:fn?fs/fn*100:0,col:fn?stc(worst):stc("none"),n:fn}}
+function disc(){var ks=[];for(var i=0;i<7;i++)ks.push(dayKey(i));var g=0,m=0,over=0;ACTS.forEach(function(a){var q=st.cfg.goals[a[0]];if(!q)return;g+=q;m+=Math.min(q,ks.filter(function(k){return mins(st.days[k],a[0])>0}).length);if(hst(a[0]).c==="over")over++});var ql=qlog(),sk=Object.keys(ql.skip||{}).length,fl=(st.missions||[]).filter(function(x){return x.failed}).length;return{pct:g?m/g*100:0,g:g,m:m,over:over,skip:sk,fail:fl}}
+function brScreen(A){var b=curBr,B=BRN[b];if(!B){go("overview");return}
+var acts=ACTB(b),g=h("div","bgrid");
+acts.forEach(function(a){var d=aDays(a[0]),q=hst(a[0]),gl=st.cfg.goals[a[0]],w=weekDays().filter(function(k){return mins(st.days[k],a[0])>0}).length,L=Math.max(1,Math.floor(Math.sqrt(d/2))+1-q.p);
+g.appendChild(badge({ic:"L"+L,lb:a[1],pct:gl?Math.min(100,w/gl*100):0,col:stc(q.c),fn:function(){sel=dk(new Date());curAct=a[0];go("act")}}))});
+A.appendChild(g);if(!acts.length)A.appendChild(h("p","empty","No skills yet. Add the first one below."));
+var c=h("div","card");c.appendChild(h("div","lv","Add skill"));
+var id=h("div","meta","Ideas:");B.ideas.forEach(function(x){var q=btn(x,"ghost",function(){ni.value=x});q.style.margin="4px 4px 0 0";id.appendChild(q)});c.appendChild(id);
+var ni=h("input");ni.type="text";ni.maxLength=30;ni.placeholder=B.ph;ni.setAttribute("aria-label","Name");c.appendChild(two("Name",ni));
+var gr=h("div","grid"),gs=h("select");for(var k=1;k<=7;k++){var o=h("option","",k+" days / week");o.value=k;gs.appendChild(o)}gs.value="3";
+var di=h("input");di.type="number";di.min="1";di.max="600";di.value="20";gr.appendChild(two("Weekly goal",gs));gr.appendChild(two("Default minutes: ",di));c.appendChild(gr);
+c.appendChild(btn("Add","",function(){var n=ni.value.trim();if(!n){msg("Enter a title.");return}var k="s"+Date.now();st.skills.push({k:k,n:n,b:b});st.cfg.goals[k]=+gs.value;st.cfg.dur=st.cfg.dur||{};st.cfg.dur[k]=Math.max(1,+di.value||20);save();msg("Saved.");render()})).style.marginTop="10px";
+A.appendChild(c)}
+function discScreen(A){var D=disc(),c=h("div","card");c.appendChild(h("div","lv","Discipline"));c.appendChild(bar(D.pct));
+row2(c,"Goals met, last 7 days",D.m+" of "+D.g);
+row2(c,"Skipped today",""+D.skip);row2(c,"Failed missions",""+D.fail);row2(c,"Goal at risk: ",""+D.over);
+c.appendChild(h("div","meta","Discipline is automatic: it counts how well you keep your weekly goals. It cannot be edited."));A.appendChild(c)}
+function wkMins(n){var r=[],d=new Date(),dw=(d.getDay()+6)%7;for(var i=n-1;i>=0;i--){var s0=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dw-i*7),t=0;for(var j=0;j<7;j++)t+=dtot(st.days[dk(new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+j))]);r.push(t)}return r}
+function barsSvg(v,col){var W=300,H=80,mx=Math.max.apply(null,v.concat([1])),NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 "+W+" "+H);sv.style.cssText="width:100%;height:80px;margin-top:8px";sv.setAttribute("role","img");sv.setAttribute("aria-label","Chart");
+var bw=W/v.length;v.forEach(function(x,i){var r=document.createElementNS(NS,"rect"),hh=Math.max(2,x/mx*(H-8));r.setAttribute("x",i*bw+4);r.setAttribute("width",bw-8);r.setAttribute("y",H-hh);r.setAttribute("height",hh);r.setAttribute("rx",3);r.style.fill=col||"var(--glow)";sv.appendChild(r)});return sv}
+function chartsScreen(A){var c=h("div","card");c.appendChild(h("div","lv","Weekly minutes"));var v=wkMins(8);c.appendChild(barsSvg(v));row2(c,"8 "+"wk",""+v[v.length-1]+" min");A.appendChild(c);
+var we=sorted(st.weights||[]);c=h("div","card");c.appendChild(h("div","lv","Weight"));c.appendChild(spark(we));A.appendChild(c);
+st.tests.forEach(function(t){var es=st.results.filter(function(r){return r.testId===t.id}).map(function(r){return{day:r.day,amount:r.value,id:r.id}});var cc=h("div","card");cc.appendChild(h("div","lv",t.name));cc.appendChild(spark(sorted(es)));A.appendChild(cc)});
+var sl=sorted((nd().sleep||[]).map(function(x){return{day:x.day,amount:x.hours,id:x.day}}));c=h("div","card");c.appendChild(h("div","lv","Sleep"));c.appendChild(spark(sl));A.appendChild(c)}
+function needScreen(A){needsTab(A,curNeed)}
+function ndsScreen(A){var hr=new Date().getHours(),hg=hungerLv(),nu=nutLv(),wt=waterToday(),wg=waterGoal(),sl=sleepToday(),tg=sleepTarget(),mt=moodToday(),g=h("div","bgrid");
+function cl(c){return stc(c)}
+g.appendChild(badge({ic:"🍽",lb:"Food",pct:nu==null?0:nu*100,col:cl(hg==null&&nu==null?"none":ncls(Math.min(hg==null?1:hg*2,nu==null?1:nu),.7,.4)),fn:function(){curNeed="food";go("need")}}));
+g.appendChild(badge({ic:"💧",lb:"Water",pct:Math.min(100,wt/wg*100),col:cl(wcls(wt,wg,hr)),fn:function(){curNeed="water";go("need")}}));
+g.appendChild(badge({ic:"😴",lb:"Sleep",pct:sl?Math.min(100,sl.hours/tg*100):0,col:cl(sl?ncls(sl.hours/tg,.9,.7):"none"),fn:function(){curNeed="sleep";go("need")}}));
+g.appendChild(badge({ic:"🙂",lb:"Mood",pct:mt?mt*20:0,col:cl(mt?ncls(mt/5,.6,.4):"none"),fn:function(){curNeed="mood";go("need")}}));
+A.appendChild(g);var o=btn("All needs","ghost",function(){hsub="needs";go("health")});o.style.width="100%";A.appendChild(o)}
+var curAct="morning",curTest=null;
+function actScreen(A){var k=curAct,a=ACTS.filter(function(x){return x[0]===k})[0];if(!a){go("phys");return}
+var g=st.cfg.goals[k],d=aDays(k),q=hst(k),wk=weekDays(),w=wk.filter(function(x){return mins(st.days[x],k)>0}).length,L0=Math.floor(Math.sqrt(d/2))+1,L=Math.max(1,L0-q.p),dur=(st.cfg.dur&&st.cfg.dur[k])||DUR[k];
+var c=h("div","card"),tp=h("div","top");tp.appendChild(h("span","",a[1]));tp.appendChild(h("span","lv","lv "+L+(L<L0?" (−"+(L0-L)+")":"")));c.appendChild(tp);c.appendChild(bar(g?w/g*100:0));
+row2(c,"this week: "+w+" of "+(g||0)+" days","all time: "+d+" days, "+aMin(k)+" min");stLine(c,q,"session");A.appendChild(c);
+var f=h("div","card"),di=h("input");di.type="date";di.value=sel;di.setAttribute("aria-label","Date");di.onchange=function(){if(di.value){sel=di.value;msg("");render()}};f.appendChild(two("Date",di));
+var mi=h("input");mi.type="number";mi.min="0";mi.max="1440";mi.placeholder="0";var cu=mins(st.days[sel],k);mi.value=cu||dur;f.appendChild(two(a[1]+" (min)",mi));
+var r=h("div","row");r.appendChild(btn("Save entry","",function(){var v=Math.max(0,Math.min(1440,Math.round(+mi.value||0))),br=rk(pts()),e=st.days[sel]||{m:{}};e.m=e.m||{};e.m[k]=v;st.days[sel]=e;save();var ar=rk(pts());msg(ar>br?"New rank: "+RN[ar]+"!":"Saved. "+v+" active min.");render()}));
+if(cu)r.appendChild(btn("Remove","ghost",function(){var e=st.days[sel];if(e&&e.m){e.m[k]=0;save()}msg("Removed.");render()}));
+f.appendChild(r);A.appendChild(f);
+A.appendChild(h("h2","","Recent days"));
+var ks=keys().filter(function(x){return mins(st.days[x],k)>0}).reverse().slice(0,14);if(!ks.length)A.appendChild(h("p","empty","No entries yet"));
+ks.forEach(function(x){var l=h("div","log");l.appendChild(h("span","",fd(x)+" · "+mins(st.days[x],k)+" min"));l.appendChild(btn("Edit","ghost",function(){sel=x;msg("");render()}));A.appendChild(l)});
+var o=btn("Full day entry","ghost",function(){go("daily")});o.style.marginTop="12px";A.appendChild(o);
+var sk=st.skills.filter(function(y){return y.k===k})[0];if(sk){var dl=btn("Delete skill","ghost",function(){if(dl.dataset.s){st.skills=st.skills.filter(function(y){return y.k!==k});delete st.cfg.goals[k];save();msg("Removed.");curBr=sk.b;go("br")}else{dl.dataset.s=1;dl.textContent="Really delete?"}});dl.style.marginTop="12px";dl.style.display="block";A.appendChild(dl)}}
+function tstScreen(A){var t=st.tests.filter(function(x){return x.id===curTest})[0];if(!t){go("phys");return}
+var td=h("input");td.type="date";td.value=sel;td.setAttribute("aria-label","Test date");var dc=h("div","card");dc.appendChild(two("Test date",td));A.appendChild(dc);
+testCard(A,t,td);
+A.appendChild(h("h2","","Recent"));
+var rs=st.results.filter(function(r){return r.testId===t.id}).sort(function(x,y){return x.day<y.day?1:x.day>y.day?-1:0}).slice(0,15);if(!rs.length)A.appendChild(h("p","empty","No entries yet"));
+rs.forEach(function(r){var l=h("div","log");l.appendChild(h("span","",fd(r.day)+" · "+r.value+" "+t.unit));l.appendChild(btn("Delete","ghost",function(){st.results=st.results.filter(function(x){return x.id!==r.id});save();msg("Result removed.");render()}));A.appendChild(l)});
+var o=btn("Add a test","ghost",function(){go("tests")});o.style.marginTop="12px";A.appendChild(o)}
+function physScreen(A){var wk=weekDays();
+var g=h("div","bgrid");
+ACTB("phys").forEach(function(a){var d=aDays(a[0]),q=hst(a[0]),gl=st.cfg.goals[a[0]],w=weekDays().filter(function(k){return mins(st.days[k],a[0])>0}).length,L=Math.max(1,Math.floor(Math.sqrt(d/2))+1-q.p);
+g.appendChild(badge({ic:"L"+L,lb:a[1],pct:gl?Math.min(100,w/gl*100):0,col:stc(q.c),fn:function(){sel=dk(new Date());curAct=a[0];go("act")}}))});
+st.tests.forEach(function(t){var M=t.marks.length,L=elv(t);g.appendChild(badge({ic:"L"+L,lb:t.name,pct:M?L/M*100:0,col:stc(tst(t).c),fn:function(){sel=dk(new Date());curTest=t.id;go("tst")}}))});
+A.appendChild(g);
+var fb=h("div","row");fb.appendChild(btn("Full day entry","ghost",function(){go("daily")}));fb.appendChild(btn("Tests","ghost",function(){go("tests")}));A.appendChild(fb);
+var al=[];ACTS.forEach(function(a){var s=hst(a[0]);if(s.c==="stale"||s.c==="over")al.push([s,a[1],"session"])});
+st.tests.forEach(function(t){var s=tst(t);if(s.c==="stale"||s.c==="over")al.push([s,t.name+" test","test"])});
+if(al.length){var bn=h("div","card alert");bn.appendChild(h("div","lv","Time to train — skills are fading"));al.forEach(function(x){var d=h("div","top");d.style.marginTop="6px";d.appendChild(h("span","",x[1]+": "+x[0].age+" days since last "+x[2]));d.appendChild(h("span","chip "+x[0].c,x[0].t));bn.appendChild(d)});A.appendChild(bn)}
+A.appendChild(h("h2","","This week"));
+var wm=0,wd=0;wk.forEach(function(k){var t=dtot(st.days[k]);wm+=t;if(t>0)wd++});
+var c=h("div","card");row2(c,"Week starts "+fd(wk[0]));row2(c,"Active minutes: "+wm,"Active days: "+wd);A.appendChild(c);
+A.appendChild(h("h2","","Consistency"));
+ACTS.forEach(function(a){var g=st.cfg.goals[a[0]],d=aDays(a[0]),w=wk.filter(function(k){return mins(st.days[k],a[0])>0}).length,c=h("div","card"),t=h("div","top");
+t.appendChild(h("span","",a[1]));var s=hst(a[0]),L0=Math.floor(Math.sqrt(d/2))+1,L1=Math.max(1,L0-s.p);t.appendChild(h("span","lv","lv "+L1+(L1<L0?" (−"+(L0-L1)+")":"")));c.appendChild(t);
+c.appendChild(bar(g?w/g*100:0));row2(c,"this week: "+w+" of "+g+" days","all time: "+d+" days, "+aMin(a[0])+" min");stLine(c,s,"session");A.appendChild(c)});
+A.appendChild(h("h2","","Tests"));
+st.tests.forEach(function(t){var b=best(t),L=elv(t),M=t.marks.length,c=h("div","card"),tp=h("div","top");
+tp.appendChild(h("span","",t.name));tp.appendChild(h("span","lv","lv "+L+" of "+M));c.appendChild(tp);c.appendChild(bar(M?L/M*100:0));
+row2(c,"best: "+fmt(b,t),t.marks[L]!=null?"next mark: "+t.marks[L]+" "+t.unit:(M?"all marks reached":"set your marks"));stLine(c,tst(t),"test");A.appendChild(c)});
+}
+function daily(A){
+var e=st.days[sel]||{m:{}},c=h("div","card"),di=h("input");di.type="date";di.value=sel;di.setAttribute("aria-label","Date");
+di.onchange=function(){if(di.value){sel=di.value;msg("");render()}};c.appendChild(two("Date",di));
+var g=h("div","grid"),mi={};ACTS.forEach(function(a){var n=h("input");n.type="number";n.min="0";n.max="1440";n.placeholder="0";if(e.m[a[0]])n.value=e.m[a[0]];mi[a[0]]=n;g.appendChild(two(a[1]+" (min)",n))});c.appendChild(g);
+var g2=h("div","grid");function sl(vals,cur){var s=h("select");[""].concat(vals).forEach(function(v){var o=h("option","",v||"—");o.value=v;s.appendChild(o)});s.value=cur||"";return s}
+var se=sl(["1","2","3","4","5"],e.energy),sm=sl(["1","2","3","4","5"],e.mood),si=sl(["Light","Medium","High"],e.intensity);
+g2.appendChild(two("Energy (1–5)",se));g2.appendChild(two("Mood (1–5)",sm));g2.appendChild(two("Intensity",si));c.appendChild(g2);
+var nt=h("input");nt.type="text";nt.value=e.note||"";nt.maxLength=200;nt.style.marginTop="8px";var nd=two("Notes",nt);nd.style.marginTop="8px";c.appendChild(nd);
+var r=h("div","row");
+r.appendChild(btn("Save entry","",function(){var m={},tot=0;ACTS.forEach(function(a){var v=Math.max(0,Math.min(1440,Math.round(+mi[a[0]].value||0)));m[a[0]]=v;tot+=v});
+var br=rk(pts()),prev=dtot(st.days[sel]);st.days[sel]={m:m,energy:se.value,mood:sm.value,intensity:si.value,note:nt.value.trim()};save();
+var ar=rk(pts());msg(ar>br?"New rank: "+RN[ar]+"!":"Saved. "+tot+" active min, +"+(tot-prev)+" XP.");render()}));
+if(st.days[sel])r.appendChild(btn("Delete entry","ghost",function(){delete st.days[sel];save();msg("Entry deleted.");render()}));
+c.appendChild(r);A.appendChild(c);
+A.appendChild(h("h2","","Recent days"));
+var ks=keys().reverse().slice(0,14);if(!ks.length)A.appendChild(h("p","empty","No entries yet. Fill in a day above."));
+ks.forEach(function(k){var d=st.days[k],l=h("div","log"),L=h("div"),done=ACTS.filter(function(a){return mins(d,a[0])>0}).map(function(a){return a[1].split(" ")[0]+" "+mins(d,a[0])});
+L.appendChild(h("span","",fd(k)+" · "+dtot(d)+" min"));var sm2=h("div","meta",done.join(", ")||"no activity");L.appendChild(sm2);l.appendChild(L);
+l.appendChild(btn("Edit","ghost",function(){sel=k;msg("");window.scrollTo(0,0);render()}));A.appendChild(l)})}
+
+function testCard(A,t,td){
+var c=h("div","card"),b=best(t),L=elv(t),M=t.marks.length,top=h("div","top");
+top.appendChild(h("span","",t.name));top.appendChild(h("span","lv","lv "+L+" of "+M));c.appendChild(top);c.appendChild(bar(M?L/M*100:0));
+row2(c,"best: "+fmt(b,t),t.marks[L]!=null?"next mark: "+t.marks[L]+" "+t.unit:(M?"all marks reached":"set your marks"));stLine(c,tst(t),"test");
+var row=h("div","row"),inp=h("input");inp.type="number";inp.step="any";inp.min="0";inp.placeholder="Result, "+t.unit;inp.setAttribute("aria-label","Result: "+t.name);
+row.appendChild(inp);row.appendChild(btn("Log result","",function(){var v=parseFloat(inp.value);if(isNaN(v)||v<0){msg("Enter a number.");return}
+var bl=elv(t),br=rk(pts());st.results.push({id:"r"+Date.now(),testId:t.id,value:v,day:td.value||sel});save();
+var al=elv(t),ar=rk(pts());msg(ar>br?"New rank: "+RN[ar]+"!":al>bl?t.name+": new level "+al+"!":"Logged.");render()}));c.appendChild(row);
+var hist=st.results.filter(function(r){return r.testId===t.id}).sort(function(x,y){return x.day<y.day?-1:x.day>y.day?1:0}).slice(-5);
+if(hist.length){var hm=h("div","meta","recent: "+hist.map(function(r){return r.value}).join(" → ")+" "+t.unit);c.appendChild(hm);
+c.appendChild(btn("Undo last result","ghost",function(){var id=hist[hist.length-1].id;st.results=st.results.filter(function(r){return r.id!==id});save();msg("Result removed.");render()})).style.marginTop="8px"}
+var dt=h("details"),er=h("div","row"),mi=h("input");mi.type="text";mi.value=t.marks.join(", ");mi.setAttribute("aria-label","Marks, comma-separated");
+dt.appendChild(h("summary","","Edit marks"));er.appendChild(mi);er.appendChild(btn("Save","ghost",function(){var a=mi.value.split(/[,;\s]+/).map(parseFloat).filter(function(x){return !isNaN(x)});a.sort(function(x,y){return t.dir==="max"?x-y:y-x});t.marks=a;save();msg("Marks updated.");render()}));
+dt.appendChild(er);dt.appendChild(h("div","",t.dir==="max"?"Numbers separated by commas. Higher is better.":"Numbers separated by commas. Lower time is better."));c.appendChild(dt);A.appendChild(c)}
+function tests(A){
+var td=h("input");td.type="date";td.value=sel;td.setAttribute("aria-label","Test date");var dc=h("div","card");dc.appendChild(two("Test date",td));A.appendChild(dc);
+st.tests.forEach(function(t){testCard(A,t,td)});
+var ad=h("details");ad.appendChild(h("summary","","Add a test"));var ar=h("div","row"),nn=h("input"),nu=h("input"),nr=h("select");
+nn.type="text";nn.placeholder="Name";nn.setAttribute("aria-label","Test name");nu.type="text";nu.placeholder="Unit";nu.setAttribute("aria-label","Unit");
+[["max","Higher is better"],["min","Lower is better"]].forEach(function(x){var o=h("option","",x[1]);o.value=x[0];nr.appendChild(o)});
+ar.appendChild(nn);ar.appendChild(nu);ar.appendChild(nr);ar.appendChild(btn("Add","ghost",function(){if(!nn.value.trim()){msg("Enter a test name.");return}
+st.tests.push({id:"t"+Date.now(),name:nn.value.trim(),unit:nu.value.trim()||"reps",dir:nr.value,start:null,marks:[]});save();msg("Test added. Set its marks next.");render()}));ad.appendChild(ar);A.appendChild(ad)}
+
+function photo(A){
+var pc=h("div","card"),n=st.photos.length;
+if(!n)pc.appendChild(h("p","empty","Add your first photo: it is saved together with your current stats."));
+else{var d=Math.floor((Date.now()-st.photos[n-1].ts)/86400000);pc.appendChild(h("p","empty","Last photo: "+fd(dk(new Date(st.photos[n-1].ts)))+(d>=30?". Time for a new one.":".")))}
+if(n>=2){var pv=st.photos[n-2],cu=st.photos[n-1],cmp=h("div","cmp");cmp.appendChild(h("h2","","What changed since "+fd(dk(new Date(pv.ts)))));
+st.tests.forEach(function(t){var a=pv.bests[t.id],b=cu.bests[t.id],d=h("div"),cls="same",tx;
+if(a==null&&b==null)tx="no data";else if(a==null){tx="— → "+b+" "+t.unit;cls="up"}
+else if(b==null||a===b)tx=fmt(a,t)+" → "+fmt(b,t)+" · no change";
+else{var bt=t.dir==="max"?b>a:b<a;cls=bt?"up":"down";tx=a+" → "+b+" "+t.unit+(bt?" · leveled up":" · got worse")}
+d.appendChild(h("span","",t.name+": "));d.appendChild(h("span",cls,tx));cmp.appendChild(d)});
+if(pv.mins&&cu.mins)ACTS.forEach(function(a){var dd=(cu.mins[a[0]]||0)-(pv.mins[a[0]]||0),d=h("div");d.appendChild(h("span","",a[1]+": "));d.appendChild(h("span",dd>0?"up":"same","minutes logged in this period: "+dd));cmp.appendChild(d)});
+pc.appendChild(cmp)}
+var fr=h("div","row"),fi=h("input");fi.type="file";fi.accept="image/*";fi.setAttribute("aria-label","Choose a photo");
+fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;var rd=new FileReader();
+rd.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+var bs={},ms={};st.tests.forEach(function(t){bs[t.id]=best(t)});ACTS.forEach(function(a){ms[a[0]]=aMin(a[0])});
+st.photos.push({id:"p"+Date.now(),ts:Date.now(),data:cv.toDataURL("image/jpeg",0.75),bests:bs,mins:ms});save();msg("Photo and stats saved.");render()};
+im.onerror=function(){msg("Could not open this photo.")};im.src=rd.result};rd.readAsDataURL(f)};
+fr.appendChild(fi);pc.appendChild(fr);
+if(n){var dl=btn("Delete last photo","ghost",function(){if(dl.dataset.s){st.photos.pop();save();msg("");render()}else{dl.dataset.s=1;dl.textContent="Really delete?"}});dl.style.marginTop="10px";pc.appendChild(dl)}
+A.appendChild(pc)}
+
+function money(v){if(st.profile&&st.profile.priv)return "•••";var c=st.fin.cur||"";return (Math.round(v*100)/100).toLocaleString(LANG()==="ru"?"ru-RU":"en-US",{maximumFractionDigits:2})+(c?" "+c:"")}
+function sorted(es){return es.slice().sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:a.id<b.id?-1:1})}
+function spark(es,col){var W=300,H=64,s=h("div");if(es.length<2){s.appendChild(h("div","meta","Log at least two entries to see the trend."));return s}
+var NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 "+W+" "+H);sv.setAttribute("preserveAspectRatio","none");sv.setAttribute("role","img");sv.setAttribute("aria-label","Trend chart");sv.style.cssText="width:100%;height:64px;margin-top:8px";
+var t0=new Date(es[0].day).getTime(),t1=new Date(es[es.length-1].day).getTime(),vs=es.map(function(e){return e.amount}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+var pts=es.map(function(e,i){var x=(t1>t0?(new Date(e.day).getTime()-t0)/(t1-t0):i/(es.length-1))*(W-8)+4,y=mx>mn?H-6-(e.amount-mn)/(mx-mn)*(H-12):H/2;return x.toFixed(1)+","+y.toFixed(1)}).join(" ");
+var pl=document.createElementNS(NS,"polyline");pl.setAttribute("points",pts);pl.setAttribute("fill","none");pl.style.stroke=col;pl.setAttribute("stroke-width",2.5);pl.setAttribute("vector-effect","non-scaling-stroke");sv.appendChild(pl);s.appendChild(sv);return s}
+function block(A,key,title,loan){
+var B=st.fin[key],es=sorted(B.entries),n=es.length,L=es[n-1],F=es[0],c=h("div","card"),tp=h("div","top");
+tp.appendChild(h("span","",title));tp.appendChild(h("span","lv",n?money(L.amount):"no data"));c.appendChild(tp);
+var ref=loan?(B.start||(n?F.amount:0)):(B.goal||0);
+if(n&&ref)c.appendChild(bar(L.amount/ref*100));
+if(n){var m=h("div","meta");
+m.appendChild(h("span","",loan?"paid off: "+Math.max(0,Math.round((1-L.amount/ref)*100))+"%":(ref?"goal: "+money(ref)+" ("+Math.round(L.amount/ref*100)+"%)":"no goal set")));
+if(n>1){var d=L.amount-es[n-2].amount,good=loan?d<0:d>0;m.appendChild(h("span",good?"up":d===0?"same":"down",(d>0?"+":d<0?"−":"")+money(Math.abs(d))+" since last entry"))}
+c.appendChild(m);
+var t0=new Date(F.day).getTime(),t1=new Date(L.day).getTime(),span=(t1-t0)/864e5;
+if(n>1&&span>=14){var per=(loan?F.amount-L.amount:L.amount-F.amount)/span*30.4,rem=loan?L.amount:ref-L.amount;
+if(per>0&&rem>0){var mo=rem/per;c.appendChild(h("div","meta","at this pace: ~"+(mo<1?"<1":Math.round(mo))+" months ("+new Date(Date.now()+mo*30.4*864e5).toLocaleDateString(LC(),{month:"short",year:"numeric"})+")"))}
+else if(per<=0)c.appendChild(h("div","meta",loan?"balance is not going down yet":"savings are not growing yet"))}
+if(!(st.profile&&st.profile.priv))c.appendChild(spark(es,loan?"var(--bad)":"var(--ok)"))}
+var row=h("div","row"),ai=h("input"),di=h("input");ai.type="number";ai.step="any";ai.min="0";ai.placeholder=loan?"Remaining balance":"Current savings";ai.setAttribute("aria-label",ai.placeholder);di.type="date";di.value=dk(new Date());di.setAttribute("aria-label","Date");
+row.appendChild(ai);row.appendChild(di);
+row.appendChild(btn("Log","",function(){var v=parseFloat(ai.value);if(isNaN(v)||v<0){msg("Enter an amount.");return}
+var prev=n?L.amount:null;B.entries.push({id:"e"+Date.now(),day:di.value||dk(new Date()),amount:v});save();
+msg(prev==null?"First entry logged.":loan?(v<prev?"Boss HP down by "+money(prev-v)+"!":"Logged."):(v>prev?"Treasury up by "+money(v-prev)+"!":"Logged."));render()}));c.appendChild(row);
+if(n){c.appendChild(h("div","meta","recent: "+es.slice(-4).map(function(e){return money(e.amount)}).join(" → ")));
+var u=btn("Undo last entry","ghost",function(){var id=es[n-1].id;B.entries=B.entries.filter(function(e){return e.id!==id});save();msg("Entry removed.");render()});u.style.marginTop="8px";c.appendChild(u)}
+var dt=h("details"),sr=h("div","row"),si=h("input");si.type="number";si.step="any";si.min="0";si.value=(loan?B.start:B.goal)||"";si.placeholder=loan?"Original amount":"Goal amount";si.setAttribute("aria-label",si.placeholder);
+dt.appendChild(h("summary","",loan?"Set original loan amount":"Set savings goal"));sr.appendChild(si);
+sr.appendChild(btn("Save","ghost",function(){var v=parseFloat(si.value);B[loan?"start":"goal"]=isNaN(v)||v<=0?null:v;save();msg("Saved.");render()}));dt.appendChild(sr);c.appendChild(dt);A.appendChild(c)}
+function finance(A){
+var c0=h("div","card"),r0=h("div","row"),ci=h("input");ci.type="text";ci.maxLength=6;ci.value=st.fin.cur||"";ci.placeholder="Currency, e.g. VND";ci.setAttribute("aria-label","Currency");
+c0.appendChild(h("div","meta","Balances stay in your browser only. Log a new balance whenever it changes."));r0.appendChild(ci);
+r0.appendChild(btn("Save currency","ghost",function(){st.fin.cur=ci.value.trim();save();msg("Currency saved.");render()}));c0.appendChild(r0);A.appendChild(c0);
+block(A,"loan","Loan — boss HP",true);block(A,"sav","Savings — treasury",false)}
+function left(k){var a=k.split("-");return Math.round((new Date(+a[0],a[1]-1,+a[2])-today0())/864e5)}
+function settle(){st.missions=st.missions||[];if(!st.skills)st.skills=[];ACTS.length=0;ACTB0.forEach(function(a){ACTS.push(a)});st.skills.forEach(function(x){ACTS.push([x.k,x.n])});if(!st.profile)st.profile={bd:"",gender:"",height:null,goalKg:80,tol:2,wake:"",bed:"",meals:{b:"",l:"",d:""},cls:"",limits:"",priv:false};if(!st.profile.meals)st.profile.meals={b:"",l:"",d:""};if(!st.weights)st.weights=[];if(!st.needs)st.needs={meals:[],water:[],sleep:[],groc:null};if(!st.home)st.home={zones:JSON.parse(JSON.stringify(DEFZ)),log:[]};if(!st.smoke)st.smoke={quit:null,cigs:null,price:null,pack:20,cravings:[],slips:[],flags:{},reasons:""};if(!st.fin)st.fin={cur:"VND",loan:{start:null,entries:[]},sav:{goal:null,entries:[]}};
+var t=dk(new Date()),ch=false,fl=[],dn=[];
+st.missions.forEach(function(m){if(m.done||m.failed)return;
+if(m.act){var n=keys().filter(function(k){return k>=m.start&&k<=m.due&&mins(st.days[k],m.act)>0}).length;if(n>=m.target){m.done=t;ch=true;dn.push(m);return}}
+if(m.test){var tt=st.tests.filter(function(x){return x.id===m.test})[0];if(tt){var bb=best(tt);if(bb!=null&&(tt.dir==="max"?bb>=m.target:bb<=m.target)){m.done=t;ch=true;dn.push(m);return}}}
+if(st.start&&m.due<t){m.failed=true;ch=true;fl.push(m)}});
+if(ch){save();if(fl.length)msg("Mission failed: "+fl[0].title+" (−"+fl[0].penalty+" points)");else if(dn.length)msg("Mission complete: "+dn[0].title+" (+"+dn[0].reward+" points)!")}}
+function missionTab(A){
+var D=dq(),tot=D.open.length+D.done.length,c=h("div","card"),tp=h("div","top");
+tp.appendChild(h("span","lv","Daily quests"));tp.appendChild(h("span","empty",D.done.length+" of "+tot+" done"));c.appendChild(tp);c.appendChild(bar(tot?D.done.length/tot*100:0));
+if(!D.open.length)c.appendChild(h("p","empty",tot?"All clear for now. Nice work.":"Nothing to do yet. Set goals in Profile."));
+D.open.forEach(function(x){qrow(c,x,true)});
+if(D.done.length){var d0=h("details");d0.appendChild(h("summary","","Done today ("+D.done.length+")"));D.done.forEach(function(x){d0.appendChild(h("div","meta","✓ "+x.n+" — "+x.s))});c.appendChild(d0)}
+if(D.hid.length){var hd=h("details");hd.appendChild(h("summary","","Postponed ("+D.hid.length+")"));D.hid.forEach(function(x){var r=h("div","row");r.style.alignItems="center";r.appendChild(h("span","empty",x.n));r.appendChild(btn("Bring back","ghost",function(){var l=qlog();delete l.skip[x.id];delete l.snooze[x.id];save();render()}));hd.appendChild(r)});c.appendChild(hd)}
+A.appendChild(c);
+A.appendChild(h("h2","","New challenges"));
+var ac=st.missions.filter(function(m){return !m.done&&!m.failed}).sort(function(a,b){return a.due<b.due?-1:1});
+if(!ac.length)A.appendChild(h("p","empty","No active challenges. Pick an idea or create your own below."));
+ac.forEach(function(m){var l=left(m.due),k=h("div","card"),t2=h("div","top");
+t2.appendChild(h("span","",m.title));t2.appendChild(h("span","chip "+(l<=1?"over":l<=3?"stale":"fresh"),l<=0?"expires today":l===1?"expires tomorrow":l+" days left"));k.appendChild(t2);
+if(m.act){var n=keys().filter(function(x){return x>=m.start&&x<=m.due&&mins(st.days[x],m.act)>0}).length;k.appendChild(bar(n/m.target*100));row2(k,"progress: "+n+" of "+m.target+" days","due "+fd(m.due))}
+else if(m.test){var tt=st.tests.filter(function(x){return x.id===m.test})[0];if(tt){var b=best(tt);k.appendChild(bar(b==null?0:tt.dir==="max"?b/m.target*100:m.target/b*100));row2(k,"best: "+fmt(b,tt)+", target: "+m.target+" "+tt.unit,"due "+fd(m.due))}}
+else row2(k,"due "+fd(m.due),"manual");
+var m2=h("div","meta");m2.appendChild(h("span","up","+"+m.reward+" if done"));m2.appendChild(h("span",m.penalty?"down":"same",m.penalty?"−"+m.penalty+" if missed":"no penalty"));k.appendChild(m2);
+var rr=h("div","row");if(!m.act&&!m.test)rr.appendChild(btn("Complete","",function(){m.done=dk(new Date());save();msg("Challenge complete: +"+m.reward+" points!");render()}));
+rr.appendChild(btn("Delete","ghost",function(){st.missions=st.missions.filter(function(x){return x.id!==m.id});save();msg("Challenge deleted, no penalty.");render()}));k.appendChild(rr);A.appendChild(k)});
+var fm=h("details");if(!ac.length)fm.open=true;fm.appendChild(h("summary","","Create a challenge"));
+var ti=h("input"),ty=h("select"),tg=h("input"),du=h("input"),rw=h("input"),pn=h("input");
+ti.type="text";ti.maxLength=60;ti.placeholder="e.g. Prepare the monthly training";ti.setAttribute("aria-label","Challenge title");
+var ops=[["","Manual: I tick it off"]];ACTS.forEach(function(a){ops.push(["a:"+a[0],"Days of: "+a[1]])});st.tests.forEach(function(x){ops.push(["t:"+x.id,"Test result: "+x.name])});
+ops.forEach(function(x){var o=h("option","",x[1]);o.value=x[0];ty.appendChild(o)});ty.setAttribute("aria-label","Challenge type");
+tg.type="number";tg.step="any";tg.min="1";tg.value="3";du.type="date";du.value=dk(new Date(Date.now()+14*864e5));rw.type="number";rw.min="0";rw.value="100";pn.type="number";pn.min="0";pn.value="0";
+var ideas=h("div","row");ideas.style.marginTop="6px";
+st.tests.forEach(function(x){var b=best(x),nx=x.marks.filter(function(v){return b==null||(x.dir==="max"?v>b:v<b)})[0];if(nx==null)return;var bt=btn("Reach "+nx+" "+x.unit+": "+x.name,"ghost",function(){ty.value="t:"+x.id;tg.value=nx;ti.value="";du.value=dk(new Date(Date.now()+14*864e5));msg("Idea filled in. Check it and tap Create.")});bt.style.minHeight="36px";ideas.appendChild(bt)});
+[["swim","Swim 3 days",3],["walk","Walk 5 days",5]].forEach(function(x){var bt=btn(x[1],"ghost",function(){ty.value="a:"+x[0];tg.value=x[2];ti.value="";du.value=dk(new Date(Date.now()+7*864e5));msg("Idea filled in. Check it and tap Create.")});bt.style.minHeight="36px";ideas.appendChild(bt)});
+fm.appendChild(h("div","meta","Ideas:"));fm.appendChild(ideas);
+var tl=two("Title (optional for auto challenges)",ti);tl.style.marginTop="8px";fm.appendChild(tl);
+var g=h("div","grid");g.appendChild(two("Type",ty));g.appendChild(two("Target (days or result)",tg));g.appendChild(two("Deadline",du));g.appendChild(two("Reward (points)",rw));g.appendChild(two("Penalty if missed (points)",pn));fm.appendChild(g);
+var r=h("div","row");r.appendChild(btn("Create challenge","",function(){var v=ty.value,tt=ti.value.trim(),target=parseFloat(tg.value);
+if(!v&&!tt){msg("Enter a title.");return}
+if(v&&!(target>0)){msg("Enter a target.");return}
+if(!du.value||du.value<dk(new Date())){msg("Pick a deadline from today on.");return}
+var o={id:"m"+Date.now(),title:tt,act:null,test:null,target:null,start:dk(new Date()),due:du.value,reward:Math.max(0,Math.round(+rw.value||0)),penalty:Math.max(0,Math.round(+pn.value||0)),done:null,failed:false};
+if(v.indexOf("a:")===0){o.act=v.slice(2);o.target=Math.max(1,Math.round(target));var an=ACTS.filter(function(a){return a[0]===o.act})[0][1];if(!tt)o.title=an+": "+o.target+" days"}
+else if(v.indexOf("t:")===0){var te=st.tests.filter(function(x){return x.id===v.slice(2)})[0],b0=best(te);if(b0!=null&&(te.dir==="max"?b0>=target:b0<=target)){msg("Already reached. Pick a harder target.");return}o.test=te.id;o.target=target;if(!tt)o.title="Reach "+target+" "+te.unit+": "+te.name}
+st.missions.push(o);save();msg("Challenge created.");render()}));fm.appendChild(r);A.appendChild(fm);
+function hist(title,arr,sign,cls){if(!arr.length)return;A.appendChild(h("h2","",title));arr.slice(0,5).forEach(function(m){var d=h("div","log"),L=h("div");L.appendChild(h("span","",m.title));L.appendChild(h("div","meta","due "+fd(m.due)));d.appendChild(L);d.appendChild(h("span",cls,sign+(sign==="+"?m.reward:m.penalty)));A.appendChild(d)})}
+hist("Completed",st.missions.filter(function(m){return m.done}).sort(function(a,b){return a.done<b.done?1:-1}),"+","up");
+hist("Failed",st.missions.filter(function(m){return m.failed}).sort(function(a,b){return a.due<b.due?1:-1}),"−","down")}
+var DUR={morning:15,walk:30,swim:45,home:20,rec:15};
+function quick(k,min){var t=dk(new Date()),e=st.days[t]||{m:{},energy:"",mood:"",intensity:"",note:""},br=rk(pts());e.m=e.m||{};e.m[k]=min;st.days[t]=e;save();var ar=rk(pts());
+var n=ACTS.filter(function(a){return a[0]===k})[0][1];msg(ar>br?"New rank: "+RN[ar]+"!":n+" logged: +"+min+" XP. Edit exact minutes in Daily.");render()}
+function qlog(){var t=dk(new Date());if(!st.qlog||st.qlog.day!==t)st.qlog={day:t,skip:{},snooze:{}};return st.qlog}
+function dq(){
+var now=new Date(),hr=now.getHours(),di=(now.getDay()+6)%7,dl=7-di,wk=weekDays(),t=wk[di],ev=hr>=(st.cfg.eve||18),ql=qlog(),open=[],done=[],hid=[];
+function add(id,o){o.id=id;if(o.done){done.push(o);return}if(ql.skip[id]||(ql.snooze[id]&&ql.snooze[id]>Date.now())){hid.push(o);return}open.push(o)}
+ACTS.forEach(function(a){var k=a[0],g=st.cfg.goals[k];if(!g)return;var e=st.days[t],w=wk.filter(function(x){return mins(st.days[x],k)>0}).length,need=g-w,dur=(st.cfg.dur&&st.cfg.dur[k])||DUR[k];
+if(mins(e,k)>0){add("act:"+k,{n:a[1],s:mins(e,k)+" min logged",done:true});return}
+if(need<=0)return;var sk=dl-need;
+add("act:"+k,{n:a[1],s:(sk<=0?"goal at risk: ":"")+"needs "+need+" more this week, "+dl+" day"+(dl>1?"s":"")+" left",c:sk<=0?"over":ev?"stale":"go",t:sk<=0?"must do today":ev?"tonight":"recommended",b:"Log "+dur+" min",g:true,fn:function(){quick(k,dur)},pr:sk<=0?-10:sk})});
+st.tests.forEach(function(x){var q=tst(x);if(q.c==="stale"||q.c==="over")add("test:"+x.id,{n:"Retest: "+x.name,s:q.age+" days since last test",c:q.c==="over"?"over":"stale",t:q.t,b:"Open Tests",fn:function(){tab="tests";msg("");render()},pr:q.c==="over"?-5:3})});
+var hg=hungerLv(),m=lastMeal(),wt=waterToday(),wg=waterGoal(),nu=nutLv(),sl=sleepToday(),mt=moodToday(),N=nd();
+if(hg!=null&&hg<.25&&hr>=7&&hr<22)add("need:eat",{n:"Eat something full",s:Math.floor((Date.now()-m.ts)/36e5)+" h since your last meal",c:"over",t:"hungry",b:"Open Needs",fn:openNeeds,pr:-8});
+if(nu!=null&&nu<.4)add("need:nut",{n:"Make the next meal a full one",s:"Recent meals were mostly empty or so-so. Add protein and vegetables.",c:"stale",t:"low quality",b:"Open Needs",fn:openNeeds,pr:2});
+if(wt>=wg)add("need:water",{n:"Water goal reached",s:wt+" ml",done:true});
+else if(hr>=9&&wcls(wt,wg,hr)!=="fresh")add("need:water",{n:"Drink water",s:wt+" of "+wg+" ml today",c:hr>=18?"stale":"go",t:hr>=18?"behind":"recommended",b:"+250 ml",g:true,fn:function(){addWater(250)},pr:wcls(wt,wg,hr)==="over"?-2:2});
+if(sl)add("need:sleep",{n:"Sleep logged",s:sl.hours+" h",done:true});else if(hr>=7)add("need:sleep",{n:"Log last night’s sleep",s:"Takes five seconds",c:"go",t:"recommended",b:"Open Needs",fn:openNeeds,pr:1});
+if(mt)add("need:mood",{n:"Mood logged",s:mt+" of 5",done:true});else if(hr>=12)add("need:mood",{n:"How is your mood today?",s:"One tap in Needs",c:"go",t:"recommended",b:"Open Needs",fn:openNeeds,pr:4});
+if(N.groc&&ago(N.groc)>=8)add("need:groc",{n:"Stock up on groceries",s:ago(N.groc)+" days since the last shop",c:"stale",t:"overdue",b:"Open Needs",fn:openNeeds,pr:3});
+var we=sorted(st.weights||[]),lw=we[we.length-1];
+if(!lw)add("chk:weight",{n:"Log your weight",s:"No entries yet",c:"go",t:"weekly",b:"Open Profile",fn:function(){tab="photo";msg("");render()},pr:6});else if(ago(lw.day)>=7)add("chk:weight",{n:"Log your weight",s:ago(lw.day)+" days since the last entry",c:"go",t:"weekly",b:"Open Profile",fn:function(){tab="photo";msg("");render()},pr:6});
+[["loan","Update loan balance"],["sav","Update savings"]].forEach(function(x){var es=sorted(st.fin[x[0]].entries),l=es[es.length-1];if(l&&ago(l.day)>=7)add("chk:"+x[0],{n:x[1],s:ago(l.day)+" days since the last entry",c:"go",t:"weekly",b:"Open Finance",fn:function(){tab="finance";msg("");render()},pr:7})});
+if(st.start&&ago(st.start)>=6&&(!st.cfg.bk||ago(st.cfg.bk)>=7))add("chk:backup",{n:"Save a backup",s:st.cfg.bk?ago(st.cfg.bk)+" days since the last backup":"No backup yet",c:"go",t:"weekly",b:"Open backup",fn:function(){tab="photo";msg("");render();setTimeout(function(){var e=document.querySelector("#app .card:last-child");if(e&&e.scrollIntoView)e.scrollIntoView()},0)},pr:8});
+var ph=st.photos[st.photos.length-1];if(ph&&ago(dk(new Date(ph.ts)))>=30)add("chk:photo",{n:"New hero photo",s:ago(dk(new Date(ph.ts)))+" days since the last one",c:"go",t:"monthly",b:"Open Profile",fn:function(){tab="photo";msg("");render()},pr:7});
+if(st.home){if(surveyToday())add("home:survey",{n:"Home check",s:"done today",done:true});else if(hr>=7)add("home:survey",{n:"Home check",s:"Rate your apartment, 30 seconds",c:"go",t:"daily",b:"Open Home",fn:openHome,pr:0});
+hz().map(function(z){return{z:z,e:zest(z)}}).filter(function(x){return x.e!=null&&x.e<=2.4}).sort(function(a,b){return a.e-b.e}).slice(0,2).forEach(function(x){var fr=x.z.id==="fridge";add("home:z:"+x.z.id,{n:fr?"Restock the fridge":"Tidy: "+x.z.name,s:"now "+x.e.toFixed(1)+" of 5",c:x.e<=1.5?"over":"stale",t:x.e<=1.5?"urgent":"needs tidying",b:fr?"Stocked up":"Cleaned",g:true,fn:fr?restock:function(){cleaned(x.z.id)},pr:x.e<=1.5?-4:3})})}
+(st.missions||[]).filter(function(x){return !x.done&&!x.failed&&left(x.due)<=2}).forEach(function(x){var l=left(x.due);add("ch:"+x.id,{n:x.title,s:"challenge"+(x.penalty?", −"+x.penalty+" pts if missed":""),c:l<=0?"over":"stale",t:l<=0?"expires today":l===1?"expires tomorrow":l+" days left",b:"Open",fn:function(){tab="missions";msg("");render()},pr:-6})});
+open.sort(function(a,b){return (a.pr==null?5:a.pr)-(b.pr==null?5:b.pr)});return{open:open,done:done,hid:hid}}
+function qrow(c,x,full){var q=h("div","q"),L=h("div");L.appendChild(h("span","",x.n));L.appendChild(h("small","",x.s));
+if(full){var r=h("div","row");r.style.marginTop="4px";[["Later","ghost",function(){qlog().snooze[x.id]=Date.now()+36e5;save();msg("Back in an hour.");render()}],["Skip today","ghost",function(){qlog().skip[x.id]=1;save();msg("Skipped for today, no penalty.");render()}]].forEach(function(z){var b=btn(z[0],z[1],z[2]);b.style.minHeight="32px";b.style.fontSize=".8rem";r.appendChild(b)});L.appendChild(r)}
+q.appendChild(L);var R=h("div","top");R.appendChild(h("span","chip "+x.c,x.t));if(x.b)R.appendChild(btn(x.b,x.g?"":"ghost",x.fn));q.appendChild(R);c.appendChild(q)}
+function quests(A,wk){var D=dq(),hr=new Date().getHours(),ev=hr>=(st.cfg.eve||18),c=h("div","card"),tp=h("div","top");
+tp.appendChild(h("span","lv",hr<12?"Morning quests":ev?"Evening check":"Today’s quests"));tp.appendChild(h("span","empty",D.open.length?D.open.length+" open":"all clear"));c.appendChild(tp);
+if(ev&&D.open.length)c.appendChild(h("div","meta","Don’t forget: "+D.open.slice(0,4).map(function(x){return x.n}).join(", ")+"."));
+D.open.slice(0,3).forEach(function(x){qrow(c,x,false)});
+if(D.open.length>3||D.done.length){var mb=btn("Open quest log ("+D.open.length+" open)","ghost",function(){tab="missions";msg("");render()});mb.style.marginTop="8px";c.appendChild(mb)}
+if(!D.open.length)c.appendChild(h("p","empty","Everything is on track today. Nice work."));
+A.appendChild(c)}
+var smTip=null;
+var TIPS=["Move: do ten push-ups, take a short run or ride a bike.","Drink a glass of water, take a shower or sweat it out.","Put on loud music and play your favorite song.","Chew gum or sip a bitter herbal tea.","A craving is not hunger. Do not swap cigarettes for snacks.","Wait ten minutes. The wave passes.","Skip alcohol for the first weeks. It weakens willpower.","Open your reasons below and read them.","Message someone, or read the diary of a person a few weeks ahead of you."];
+var ACH=[{id:"p1",n:"Reasons written",d:"Write why you quit",p:30,k:"reasons"},{id:"p2",n:"Quit day chosen",d:"Pick your date",p:20,k:"quitset"},{id:"p3",n:"Told someone",d:"Tell a person or join a support group",p:30,k:"flag",f:"told"},{id:"p4",n:"House cleared",d:"No cigarettes, lighters or ashtrays at home",p:40,k:"flag",f:"cleared"},
+{id:"t1",n:"First day",d:"1 smoke-free day",p:40,k:"best",v:1},{id:"t3",n:"Toughest days passed",d:"3 smoke-free days",p:80,k:"best",v:3},{id:"t7",n:"First week",d:"7 smoke-free days",p:150,k:"best",v:7},{id:"t14",n:"Two weeks",d:"14 smoke-free days",p:250,k:"best",v:14},{id:"t30",n:"One month",d:"30 smoke-free days",p:500,k:"best",v:30},{id:"t90",n:"Craving fades",d:"90 smoke-free days",p:1000,k:"best",v:90},{id:"t365",n:"One year",d:"365 smoke-free days",p:3000,k:"best",v:365},
+{id:"c1",n:"First craving beaten",d:"Log a craving and hold on",p:20,k:"crav",v:1},{id:"c10",n:"10 cravings beaten",d:"",p:60,k:"crav",v:10},{id:"c50",n:"50 cravings beaten",d:"",p:200,k:"crav",v:50},
+{id:"s5",n:"Sweat it out",d:"Exercise on 5 smoke-free days",p:100,k:"sport",v:5},{id:"al",n:"Clear head",d:"First week without alcohol",p:80,k:"flag",f:"alcohol"},{id:"cb",n:"Comeback",d:"Reach 3 days again after a slip",p:120,k:"back"}];
+function dd(k){var a=k.split("-");return new Date(+a[0],a[1]-1,+a[2])}
+function smk(){var S=st.smoke,t=dk(new Date()),o={set:!!S.quit,future:false,days:0,best:0,total:0,left:0,hours:0};
+if(!S.quit)return o;if(S.quit>t){o.future=true;o.left=left(S.quit);return o}
+var sl=S.slips.map(function(x){return x.day}).filter(function(d,i,a){return d>=S.quit&&a.indexOf(d)===i}).sort(),pt=[S.quit].concat(sl);
+o.days=ago(pt[pt.length-1]);if(!sl.length)o.hours=Math.floor((Date.now()-dd(S.quit))/36e5);
+pt.forEach(function(p,i){var len=ago(p)-(i+1<pt.length?ago(pt[i+1]):0);if(len>o.best)o.best=len});
+o.total=Math.max(0,ago(S.quit)-sl.length);return o}
+function aprog(a,o){var S=st.smoke;
+if(a.k==="best")return[o.best,a.v];if(a.k==="crav")return[S.cravings.length,a.v];
+if(a.k==="sport"){var n=0;if(o.set&&!o.future)keys().forEach(function(k){if(k>=S.quit&&ACTS.some(function(x){return x[0]!=="rec"&&mins(st.days[k],x[0])>0}))n++});return[n,a.v]}
+if(a.k==="back")return[S.slips.length?Math.min(o.days,3):0,3];
+if(a.k==="quitset")return[S.quit?1:0,1];if(a.k==="reasons")return[S.reasons&&S.reasons.trim()?1:0,1];
+return[S.flags[a.f]?1:0,1]}
+function adelta(){if(!st.smoke)return 0;var o=smk(),n=0;ACH.forEach(function(a){var q=aprog(a,o);if(q[0]>=q[1])n+=a.p});return n}
+function smokeTab(A){
+var S=st.smoke,o=smk(),c=h("div","card"),tp0=smTip;smTip=null;
+if(tp0){var tc=h("div","card");tc.appendChild(h("div","lv",tp0.t));if(tp0.r)tc.appendChild(h("div","meta","Your reasons: "+tp0.r));A.appendChild(tc)}
+c.appendChild(h("div","lv","Smoke-free"));
+if(!o.set){c.appendChild(h("div","meta","No date yet? Prepare below: reasons, support, a clean home. Each one is an achievement."));
+var r=h("div","row"),di=h("input");di.type="date";di.value=dk(new Date(Date.now()+864e5));di.setAttribute("aria-label","Quit day");r.appendChild(di);
+r.appendChild(btn("Set quit day","",function(){if(!di.value)return;S.quit=di.value;save();msg("Quit day set.");render()}));
+r.appendChild(btn("I quit today","ghost",function(){S.quit=dk(new Date());save();msg("Day one starts now.");render()}));c.appendChild(r)}
+else if(o.future){c.appendChild(h("div","big",String(o.left)));c.appendChild(h("div","meta","days until your quit day, "+fd(S.quit)+". Use them to prepare."))}
+else{c.appendChild(h("div","big",st.profile&&st.profile.priv?"•••":o.days+(o.days===1?" day":" days")));
+c.appendChild(h("div","meta",!S.slips.length&&o.days<3?o.hours+" hours smoke-free":"current streak"));
+row2(c,"total smoke-free days: "+o.total,"best streak: "+o.best+" days");
+if(S.cigs){var av=Math.round(o.total*S.cigs),mo=S.price?Math.round(av/(S.pack||20)*S.price*100)/100:null;row2(c,"cigarettes not smoked: "+av,mo!=null?"saved: "+money(mo):null)}
+var br=h("div","row");
+br.appendChild(btn("Craving — I’m holding on","",function(){S.cravings.push({id:"c"+Date.now(),ts:Date.now()});save();smTip={t:TIPS[Math.floor(Math.random()*TIPS.length)],r:S.reasons};msg("Craving logged. Beaten so far: "+S.cravings.length+".");render()}));
+var sb=btn("I smoked","ghost",function(){if(!sb.dataset.s){sb.dataset.s=1;sb.textContent="Log a slip?";return}S.slips.push({id:"x"+Date.now(),day:dk(new Date())});save();smTip={t:"A slip is not the end. Your total days and best streak stay. Start again tomorrow.",r:S.reasons};msg("Logged. Reset and keep going.");render()});
+br.appendChild(sb);c.appendChild(br)}
+A.appendChild(c);
+var dt=h("details");dt.appendChild(h("summary","","Settings: reasons, numbers, quit day"));var g=h("div","grid"),ci=h("input"),pi=h("input"),ki=h("input"),qi=h("input");
+[ci,pi,ki].forEach(function(n){n.type="number";n.min="0";n.step="any"});ci.value=S.cigs||"";pi.value=S.price||"";ki.value=S.pack||20;qi.type="date";qi.value=S.quit||"";
+g.appendChild(two("Cigarettes per day (before)",ci));g.appendChild(two("Price per pack",pi));g.appendChild(two("Cigarettes per pack",ki));g.appendChild(two("Quit day",qi));dt.appendChild(g);
+var ri=h("textarea");ri.value=S.reasons||"";ri.placeholder="Why do I quit? In my own words.";ri.setAttribute("aria-label","My reasons");ri.maxLength=400;ri.style.marginTop="8px";dt.appendChild(ri);
+var sv=btn("Save","ghost",function(){S.cigs=parseFloat(ci.value)||null;S.price=parseFloat(pi.value)||null;S.pack=parseFloat(ki.value)||20;S.quit=qi.value||null;S.reasons=ri.value.trim();save();msg("Saved.");render()});sv.style.marginTop="8px";dt.appendChild(sv);A.appendChild(dt);
+var tb=h("details");tb.appendChild(h("summary","","Craving toolbox"));TIPS.forEach(function(x){tb.appendChild(h("div","meta",x))});tb.appendChild(h("div","meta","The first days can bring dizziness, poor sleep or stomach upsets. If it feels severe, talk to a doctor."));A.appendChild(tb);
+A.appendChild(h("h2","","Achievements"));
+var un=0,ls=ACH.map(function(a){var q=aprog(a,o),ok=q[0]>=q[1];if(ok)un++;return{a:a,q:q,ok:ok}});
+A.appendChild(h("p","empty",un+" of "+ACH.length+" unlocked, +"+adelta()+" points"));
+ls.forEach(function(x){var k=h("div","card ach"+(x.ok?" on":"")),tp=h("div","top");tp.appendChild(h("span","",x.a.n));tp.appendChild(h("span",x.ok?"chip fresh":"lv",x.ok?"unlocked":"+"+x.a.p+" pts"));k.appendChild(tp);
+if(x.a.d)k.appendChild(h("div","meta",x.a.d));
+if(x.q[1]>1&&!x.ok){k.appendChild(bar(x.q[0]/x.q[1]*100));row2(k,Math.min(x.q[0],x.q[1])+" of "+x.q[1],null)}
+if(x.a.k==="flag"){var fb=btn(x.ok?"Undo":"Mark done","ghost",function(){S.flags[x.a.f]=!x.ok;save();render()});fb.style.marginTop="8px";k.appendChild(fb)}
+A.appendChild(k)})}
+function age(bd){var d=dd(bd),n=new Date(),a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a}
+function sv(c,fn){var b=btn("Save","",fn);b.style.marginTop="10px";c.appendChild(b)}
+function inp(t,v,l){var n=h("input");n.type=t;if(v!=null&&v!=="")n.value=v;if(l)n.setAttribute("aria-label",l);return n}
+function pick(vs,cur,l){var q=h("select");vs.forEach(function(v){var o=h("option","",v||"—");o.value=v;q.appendChild(o)});q.value=cur||"";if(l)q.setAttribute("aria-label",l);return q}
+function sec(A,t){var c=h("div","card");c.appendChild(h("div","lv",t));A.appendChild(c);return c}
+function profileTab(A){
+var P=st.profile,c,g;
+c=sec(A,"Hero");g=h("div","grid");var ni=inp("text",st.cfg.name||"HERO","Hero name"),ci=inp("text",P.cls,"Hero class");ni.maxLength=16;ci.maxLength=24;ci.placeholder="e.g. Warrior-Teacher";
+g.appendChild(two("Hero name",ni));g.appendChild(two("Hero class",ci));c.appendChild(g);
+sv(c,function(){st.cfg.name=ni.value.trim()||"HERO";P.cls=ci.value.trim();save();msg("Hero saved.");render()});
+c=sec(A,"About you");if(P.bd)row2(c,"Age: "+age(P.bd),P.height?"Height: "+P.height+" cm":null);
+g=h("div","grid");var bd=inp("date",P.bd,"Birth date"),ge=pick(["","Male","Female","Other"],P.gender,"Gender"),he=inp("number",P.height,"Height, cm"),li=inp("text",P.limits,"Exercise limits");he.min="50";he.max="250";he.step="any";li.maxLength=80;li.placeholder="Optional, e.g. sore knee";
+g.appendChild(two("Birth date",bd));g.appendChild(two("Gender (optional)",ge));g.appendChild(two("Height, cm",he));g.appendChild(two("Exercise limits (optional)",li));c.appendChild(g);
+sv(c,function(){P.bd=bd.value;P.gender=ge.value;P.height=parseFloat(he.value)||null;P.limits=li.value.trim();save();msg("Saved.");render()});
+c=sec(A,"Weight");var es=sorted(st.weights),n=es.length,L=es[n-1],tol=P.tol||2,goal=P.goalKg||80;
+if(n){var d=L.amount-goal;row2(c,"Latest: "+L.amount+" kg ("+fd(L.day)+")","Goal: "+goal+" kg ±"+tol);
+c.appendChild(h("div","meta",Math.abs(d)<=tol?"In your range: "+(goal-tol)+"–"+(goal+tol)+" kg":(d>0?"+":"−")+Math.abs(d).toFixed(1)+" kg from goal"));
+var ref=es.filter(function(e){return ago(e.day)>=ago(L.day)+28}).pop();if(ref){var df=L.amount-ref.amount;c.appendChild(h("div","meta","Change over about 4 weeks: "+(df>0?"+":"")+df.toFixed(1)+" kg"))}
+if(L.waist||L.chest)c.appendChild(h("div","meta","Latest measurements: "+(L.waist?"waist "+L.waist+" cm":"")+(L.waist&&L.chest?", ":"")+(L.chest?"chest "+L.chest+" cm":"")));
+c.appendChild(spark(es,"var(--glow)"))}else c.appendChild(h("p","empty","No entries yet. Log your weight to see the trend."));
+g=h("div","grid");var wi=inp("number","","Weight, kg"),wa=inp("number","","Waist, cm"),wc=inp("number","","Chest, cm"),wd=inp("date",dk(new Date()),"Date");[wi,wa,wc].forEach(function(x){x.step="any";x.min="0"});
+g.appendChild(two("Weight, kg",wi));g.appendChild(two("Date",wd));g.appendChild(two("Waist, cm (optional)",wa));g.appendChild(two("Chest, cm (optional)",wc));c.appendChild(g);
+var r=h("div","row");r.appendChild(btn("Log weight","",function(){var v=parseFloat(wi.value);if(isNaN(v)||v<=0){msg("Enter your weight.");return}
+st.weights.push({id:"w"+Date.now(),day:wd.value||dk(new Date()),amount:v,waist:parseFloat(wa.value)||null,chest:parseFloat(wc.value)||null});save();msg("Weight logged.");render()}));
+if(n)r.appendChild(btn("Undo last","ghost",function(){var id=L.id;st.weights=st.weights.filter(function(e){return e.id!==id});save();msg("Entry removed.");render()}));c.appendChild(r);
+var dg=h("details"),dr=h("div","row"),gi=inp("number",goal,"Goal weight, kg"),ti=inp("number",tol,"Range, kg");gi.step="any";ti.step="any";dg.appendChild(h("summary","","Goal weight and range"));dr.appendChild(gi);dr.appendChild(ti);
+dr.appendChild(btn("Save","ghost",function(){P.goalKg=parseFloat(gi.value)||80;P.tol=parseFloat(ti.value)||2;save();msg("Goal saved.");render()}));dg.appendChild(dr);dg.appendChild(h("div","","Goal in kg, then how far either way still counts as in range."));c.appendChild(dg);
+c=sec(A,"My reason");var ri=h("textarea");ri.value=st.smoke.reasons||"";ri.maxLength=400;ri.placeholder="Why am I doing all this? In my own words.";ri.setAttribute("aria-label","My reason");ri.style.marginTop="8px";c.appendChild(ri);
+sv(c,function(){st.smoke.reasons=ri.value.trim();save();msg("Saved.");render()});
+c=sec(A,"Activity goals");c.appendChild(h("div","meta","Days per week for each activity. These drive quests and freshness."));
+ACTS.forEach(function(a){var q=h("select");q.setAttribute("aria-label","Goal for "+a[1]);for(var k=0;k<=7;k++){var o=h("option","",k===0?"No goal":k===7?"Every day":k+" days / week");o.value=k;q.appendChild(o)}
+q.value=st.cfg.goals[a[0]]||0;q.onchange=function(){st.cfg.goals[a[0]]=+q.value;save();msg(a[1]+": goal updated.");render()};var w=two(a[1],q);w.style.marginTop="8px";c.appendChild(w)});
+var rd=h("details");rd.appendChild(h("summary","","Daily rhythm: wake, sleep, meals"));g=h("div","grid");
+var tw=inp("time",P.wake,"Wake time"),tb=inp("time",P.bed,"Bed time"),tm=inp("time",P.meals.b,"Breakfast"),tl=inp("time",P.meals.l,"Lunch"),td=inp("time",P.meals.d,"Dinner");
+g.appendChild(two("Wake up",tw));g.appendChild(two("Go to bed",tb));g.appendChild(two("Breakfast",tm));g.appendChild(two("Lunch",tl));g.appendChild(two("Dinner",td));rd.appendChild(g);
+sv(rd,function(){P.wake=tw.value;P.bed=tb.value;P.meals={b:tm.value,l:tl.value,d:td.value};save();msg("Rhythm saved.");render()});A.appendChild(rd);
+var sd=h("details");sd.appendChild(h("summary","","Settings: points, ranks, reminders"));g=h("div","grid");
+var xi=inp("number",st.cfg.xp,"Points per test level"),rt=inp("number",st.cfg.retest||30,"Retest every"),ev=inp("number",st.cfg.eve||18,"Evening starts at hour"),rk2=inp("text",st.cfg.ranks.join(", "),"Rank thresholds");
+xi.min="0";rt.min="7";ev.min="12";ev.max="23";
+g.appendChild(two("Points per test level",xi));g.appendChild(two("Retest every (days)",rt));g.appendChild(two("Evening reminders from (hour)",ev));g.appendChild(two("Rank thresholds (6 numbers)",rk2));
+var di=[];ACTS.forEach(function(a){var q=inp("number",(st.cfg.dur&&st.cfg.dur[a[0]])||DUR[a[0]],"Default minutes: "+a[1]);q.min="1";q.max="600";di.push([a[0],q]);g.appendChild(two("Quick log: "+a[1]+" (min)",q))});sd.appendChild(g);
+sv(sd,function(){var nr=rk2.value.split(/[,;\s]+/).map(parseFloat).filter(function(x){return !isNaN(x)});if(nr.length!==6){msg("Rank thresholds need exactly 6 numbers.");return}nr.sort(function(a,b){return a-b});
+st.cfg.ranks=nr;st.cfg.xp=Math.max(0,+xi.value||0);st.cfg.retest=Math.max(7,+rt.value||30);st.cfg.eve=Math.min(23,Math.max(12,+ev.value||18));st.cfg.dur={};di.forEach(function(x){st.cfg.dur[x[0]]=Math.max(1,Math.round(+x[1].value||DUR[x[0]]))});save();msg("Settings saved.");render()});A.appendChild(sd);
+c=sec(A,"Privacy mode");c.appendChild(h("div","meta","Hides loan and savings amounts and the smoke-free counter on screen."));
+var pb=btn(P.priv?"Privacy mode: ON (tap to turn off)":"Privacy mode: OFF (tap to turn on)","ghost",function(){P.priv=!P.priv;save();msg(P.priv?"Amounts are hidden.":"Amounts are visible.");render()});pb.style.marginTop="8px";c.appendChild(pb);
+A.appendChild(h("h2","","Photo progress"));photo(A)}
+var hsub="needs";
+var EASY=["Eggs with vegetables and rice","Soup with meat or tofu and plenty of greens","Rice with fish or chicken and a vegetable side","Ready-made salad plus boiled eggs or canned fish","Noodle soup with extra vegetables and an egg"];
+function nd(){return st.needs}
+function tm(ts){return new Date(ts).toLocaleTimeString(LC(),{hour:"2-digit",minute:"2-digit"})}
+function dayKey(i){return dk(new Date(Date.now()-i*864e5))}
+function rhythm(){var P=st.profile||{};return[P.wake?+P.wake.split(":")[0]:6,P.bed?+P.bed.split(":")[0]:23]}
+function awake(a,b){var r=rhythm(),n=0;for(var t=a;t<b;t+=6e5){var hh=new Date(t).getHours();if(r[0]<=r[1]?(hh>=r[0]&&hh<r[1]):(hh>=r[0]||hh<r[1]))n+=1/6}return n}
+function lastMeal(){var m=nd().meals.filter(function(x){return x.type!=="skipped"});return m.length?m[m.length-1]:null}
+function hungerLv(){var m=lastMeal();if(!m)return null;return Math.max(0,(m.slot==="Snack"?.6:1)-awake(m.ts,Date.now())/6)}
+function nutLv(){var cut=Date.now()-3*864e5,a=nd().meals.filter(function(x){return x.ts>=cut&&x.type!=="skipped"});if(!a.length)return null;var q=0;a.forEach(function(x){q+=x.q==="full"?1:x.q==="mid"?.5:0});return q/a.length}
+function waterToday(){var t=dk(new Date()),q=0;nd().water.forEach(function(w){if(w.day===t)q+=w.ml});return q}
+function lastWeight(){var e=sorted(st.weights||[]);return e.length?e[e.length-1].amount:null}
+function waterGoal(){if(st.cfg.water)return st.cfg.water;var w=lastWeight();return w?Math.round(w*30/50)*50:2000}
+function sleepTarget(){var P=st.profile;if(P&&P.bd){var a=age(P.bd);if(a<18)return 9;if(a>=65)return 7}return 7.5}
+function sleepToday(){var t=dk(new Date());return nd().sleep.filter(function(x){return x.day===t})[0]||null}
+function moodToday(){var e=st.days[dk(new Date())];return e&&+e.mood?+e.mood:null}
+function avg7(f){var a=[];for(var i=0;i<7;i++){var v=f(dayKey(i));if(v!=null)a.push(v)}return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:null}
+function ncls(v,hi,lo){return v>=hi?"fresh":v>=lo?"stale":"over"}
+function wcls(wt,wg,hr){var f=wt/wg,ex=Math.max(0,Math.min(1,(hr-7)/13));return f>=1||f>=ex*.8?"fresh":f>=ex*.5?"stale":"over"}
+function nbar(p,c){var b=bar(p);b.firstChild.style.background=c==="fresh"?"var(--ok)":c==="stale"?"var(--xp)":c==="over"?"var(--bad)":"var(--line)";return b}
+function kv(pairs,cur,l){var q=h("select");pairs.forEach(function(x){var o=h("option","",x[1]);o.value=x[0];q.appendChild(o)});q.value=cur;q.setAttribute("aria-label",l);return q}
+function openNeeds(){tab="health";hsub="needs";msg("");render()}
+function addWater(ml){var t=dk(new Date());nd().water.push({id:"w"+Date.now(),day:t,ts:Date.now(),ml:ml});save();msg("+"+ml+" ml. Today: "+waterToday()+" of "+waterGoal()+" ml.");render()}
+function logMeal(slot,type,q){nd().meals.push({id:"m"+Date.now(),day:dk(new Date()),ts:Date.now(),slot:slot,type:type,q:q});save();msg(type==="skipped"?slot+" logged as skipped.":slot+" logged.");render()}
+function setMood(v){var t=dk(new Date()),e=st.days[t]||{m:{},energy:"",mood:"",intensity:"",note:""};e.mood=String(v);st.days[t]=e;save();msg("Mood saved.");render()}
+function needsTab(A0,part){var A=h("div");
+var N=nd(),hr=new Date().getHours(),m=lastMeal(),hg=hungerLv(),nu=nutLv(),wt=waterToday(),wg=waterGoal(),sl=sleepToday(),tg=sleepTarget(),mt=moodToday(),c=h("div","card");
+c.appendChild(h("div","lv","Needs"));
+function nb(l,p,k,t){var d=h("div","hb"),mm=h("div","meta");mm.appendChild(h("span","",l));mm.appendChild(h("span","",t));d.appendChild(mm);d.appendChild(nbar(p,k));d.style.marginTop="10px";c.appendChild(d)}
+nb("Hunger",hg==null?0:hg*100,hg==null?"none":ncls(hg,.5,.25),m?(Date.now()-m.ts<36e5?"just ate":Math.floor((Date.now()-m.ts)/36e5)+" h since last meal"):"no meal logged");
+nb("Nutrition",nu==null?0:nu*100,nu==null?"none":ncls(nu,.7,.4),nu==null?"no data (3 days)":Math.round(nu*100)+"%");
+nb("Water",Math.min(100,wt/wg*100),wcls(wt,wg,hr),wt+" / "+wg+" ml");
+nb("Sleep",sl?Math.min(100,sl.hours/tg*100):0,sl?ncls(sl.hours/tg,.9,.7):"none",sl?sl.hours+" h of "+tg:"not logged today");
+nb("Mood",mt?mt*20:0,mt?ncls(mt/5,.6,.4):"none",mt?mt+" / 5":"not logged today");
+A.appendChild(c);
+// food
+var fc=h("div","card");fc.appendChild(h("div","lv","Food"));
+var g=h("div","grid"),sl2=kv([["Breakfast","Breakfast"],["Lunch","Lunch"],["Dinner","Dinner"],["Snack","Snack"]],hr<10?"Breakfast":hr<15?"Lunch":hr<18?"Snack":"Dinner","Meal"),ty=kv([["cooked","Cooked myself"],["ordered","Ordered or ready-made"]],"ordered","Source");
+g.appendChild(two("Meal",sl2));g.appendChild(two("Source",ty));fc.appendChild(g);
+var qr=h("div","row");[["full","Full"],["mid","So-so"],["empty","Empty"]].forEach(function(q){var b=btn(q[1],q[0]==="full"?"":"ghost",function(){logMeal(sl2.value,ty.value,q[0])});b.style.flex="1";qr.appendChild(b)});fc.appendChild(qr);
+fc.appendChild(h("div","meta","Full: protein + vegetables or fruit + something filling. Empty: only sweets, chips or instant noodles. No calories counted."));
+var sk=btn("I skipped this meal","ghost",function(){logMeal(sl2.value,"skipped",null)});sk.style.marginTop="8px";fc.appendChild(sk);
+var rc=N.meals.slice(-5).reverse();
+rc.forEach(function(x){var d=h("div","log"),L=h("div");L.appendChild(h("span","",x.slot+" · "+(x.type==="skipped"?"skipped":(x.type==="cooked"?"cooked":"ordered")+" · "+({full:"full",mid:"so-so",empty:"empty"})[x.q])));L.appendChild(h("div","meta",fd(x.day)+" "+tm(x.ts)));d.appendChild(L);fc.appendChild(d)});
+if(rc.length){var u=btn("Undo last meal","ghost",function(){N.meals.pop();save();msg("Removed.");render()});u.style.marginTop="8px";fc.appendChild(u)}
+var cg=st.cfg.cook==null?2:st.cfg.cook,wk=weekDays(),cn=N.meals.filter(function(x){return x.type==="cooked"&&wk.indexOf(x.day)>=0}).length;
+var ch=h("div");ch.style.marginTop="12px";ch.appendChild(bar(cg?cn/cg*100:0));row2(ch,"Cooked at home this week: "+cn+" of "+cg,null);
+var cs=h("select");cs.setAttribute("aria-label","Cooking goal per week");for(var k=0;k<=7;k++){var o=h("option","",k===0?"No cooking goal":k+" times / week");o.value=k;cs.appendChild(o)}cs.value=cg;cs.onchange=function(){st.cfg.cook=+cs.value;save();msg("Cooking goal saved.");render()};cs.style.marginTop="8px";ch.appendChild(cs);fc.appendChild(ch);
+var gr=h("div","row");gr.appendChild(h("span","empty",N.groc?"Groceries stocked "+ago(N.groc)+" days ago":"Groceries: not logged"));gr.appendChild(btn("Stocked up","ghost",function(){N.groc=dk(new Date());save();msg("Groceries logged.");render()}));gr.style.alignItems="center";fc.appendChild(gr);
+var ed=h("details");ed.appendChild(h("summary","","Easy full meals when you do not feel like cooking"));EASY.forEach(function(x){ed.appendChild(h("div","meta",x))});fc.appendChild(ed);A.appendChild(fc);
+// water
+var wc=h("div","card");wc.appendChild(h("div","lv","Water"));wc.appendChild(nbar(Math.min(100,wt/wg*100),wcls(wt,wg,hr)));row2(wc,wt+" of "+wg+" ml today",lastWeight()&&!st.cfg.water?"goal suggested from your weight":null);
+var wr=h("div","row");[250,500,1000].forEach(function(ml){var b=btn("+"+ml+" ml",ml===250?"":"ghost",function(){addWater(ml)});b.style.flex="1";wr.appendChild(b)});wc.appendChild(wr);
+var tw=N.water.filter(function(w){return w.day===dk(new Date())});
+if(tw.length){var uw=btn("Undo last","ghost",function(){var id=tw[tw.length-1].id;N.water=N.water.filter(function(w){return w.id!==id});save();msg("Removed.");render()});uw.style.marginTop="8px";wc.appendChild(uw)}
+var wd=h("details"),wrow=h("div","row"),wi=inp("number",st.cfg.water||wg,"Daily water goal, ml");wi.min="500";wi.step="50";wd.appendChild(h("summary","","Daily goal"));wrow.appendChild(wi);
+wrow.appendChild(btn("Save","ghost",function(){st.cfg.water=Math.max(500,+wi.value||0)||null;save();msg("Goal saved.");render()}));wrow.appendChild(btn("Use suggestion","ghost",function(){st.cfg.water=null;save();msg("Goal follows your weight.");render()}));wd.appendChild(wrow);wc.appendChild(wd);A.appendChild(wc);
+// sleep
+var sc=h("div","card");sc.appendChild(h("div","lv","Sleep"));var sa=avg7(function(k){var x=N.sleep.filter(function(y){return y.day===k})[0];return x?x.hours:null});
+row2(sc,"Target: "+tg+" h",sa!=null?"7-day average: "+sa+" h":null);
+var sr=h("div","row"),si=inp("number",sl?sl.hours:"","Hours slept last night");si.step="0.25";si.min="0";si.max="16";si.placeholder="Hours slept last night";sr.appendChild(si);
+sr.appendChild(btn(sl?"Update":"Log last night","",function(){var v=parseFloat(si.value);if(isNaN(v)||v<0||v>16){msg("Enter hours between 0 and 16.");return}var t=dk(new Date());N.sleep=N.sleep.filter(function(x){return x.day!==t});N.sleep.push({day:t,hours:v});save();msg("Sleep logged.");render()}));sc.appendChild(sr);A.appendChild(sc);
+// mood
+var mc=h("div","card");mc.appendChild(h("div","lv","Mood"));var ma=avg7(function(k){var e=st.days[k];return e&&+e.mood?+e.mood:null});row2(mc,mt?"Today: "+mt+" of 5":"Not logged today",ma!=null?"7-day average: "+ma:null);
+var mr=h("div","row");[[1,"1 Low"],[2,"2"],[3,"3 OK"],[4,"4"],[5,"5 Great"]].forEach(function(x){var b=btn(x[1],mt===x[0]?"":"ghost",function(){setMood(x[0])});b.style.flex="1";mr.appendChild(b)});mc.appendChild(mr);A.appendChild(mc);var pm={all:[0,1,2,3,4],food:[1],water:[2],sleep:[3],mood:[4]}[part||"all"],kids=Array.prototype.slice.call(A.children);pm.forEach(function(i){A0.appendChild(kids[i])})}
+function healthTab(A){var r=h("div","row");[["needs","Needs"],["smoke","Smoke-free"]].forEach(function(x){var b=btn(x[1],hsub===x[0]?"":"ghost",function(){hsub=x[0];msg("");render()});b.style.flex="1";r.appendChild(b)});r.style.marginTop="0";A.appendChild(r);(hsub==="needs"?needsTab:smokeTab)(A)}
+var DEFZ=[{id:"kitchen",name:"Kitchen and dishes",d:.7},{id:"floor",name:"Floor and dust",d:.25},{id:"bath",name:"Bathroom",d:.2},{id:"clutter",name:"Clutter on surfaces",d:.4},{id:"laundry",name:"Laundry pile",d:.35},{id:"fridge",name:"Fridge: fresh food, nothing expired",d:.3},{id:"air",name:"Air and smell",d:.3}];
+function hz(){return st.home.zones}
+function zscore(id){var b=null;st.home.log.forEach(function(e){if(e.s[id]!=null&&(!b||e.ts>=b.ts))b={ts:e.ts,v:e.s[id]}});return b}
+function zest(z){var b=zscore(z.id);if(!b)return null;return Math.max(1,b.v-z.d*(Date.now()-b.ts)/864e5)}
+function tidy(){var n=0,q=0;hz().forEach(function(z){var e=zest(z);if(e!=null){n++;q+=(5-e)/4}});return n?q/n*100:null}
+function surveyToday(){var t=dk(new Date());return st.home.log.some(function(e){return e.day===t&&e.src==="survey"})}
+function hdelta(){if(!st.home)return 0;var d={},c=0;st.home.log.forEach(function(e){if(e.src==="survey")d[e.day]=1;else c++});return Object.keys(d).length*5+c*10}
+function cleaned(id,v){var q={};q[id]=v||5;st.home.log.push({id:"h"+Date.now(),day:dk(new Date()),ts:Date.now(),src:"clean",s:q});save();msg("Marked as cleaned. +10 points.");render()}
+function restock(){nd().groc=dk(new Date());cleaned("fridge",5)}
+function openHome(){tab="home";msg("");render()}
+function homeTab(A){
+var H=st.home,zs=hz(),td=tidy(),c=h("div","card"),tp=h("div","top");tp.appendChild(h("span","lv","Tidy need"));
+if(td!=null)tp.appendChild(h("span","chip "+(td<30?"fresh":td<55?"stale":"over"),td<30?"under control":td<55?"needs attention":"needs tidying"));c.appendChild(tp);
+c.appendChild(h("div","big",td==null?"—":Math.round(td)+"%"));
+if(td==null)c.appendChild(h("p","empty","Do the first home check below. The indicator appears after it."));
+zs.forEach(function(z){var e=zest(z),w=h("div");w.style.marginTop="10px";var m=h("div","top");m.appendChild(h("span","meta",z.name+(e!=null?" · "+e.toFixed(1)+" of 5":"")));
+var cb=btn(z.id==="fridge"?"Stocked up":"Cleaned","ghost",z.id==="fridge"?restock:function(){cleaned(z.id)});cb.style.minHeight="32px";cb.style.fontSize=".8rem";m.appendChild(cb);w.appendChild(m);
+w.appendChild(nbar(e==null?0:e*20,e==null?"none":ncls(e,3.5,2.5)));c.appendChild(w)});
+var byDay={};H.log.filter(function(e){return e.src==="survey"}).forEach(function(e){var k=Object.keys(e.s),q=0;k.forEach(function(i){q+=(5-e.s[i])/4});if(k.length)byDay[e.day]=q/k.length*100});
+var hs=Object.keys(byDay).sort().slice(-14).map(function(d){return{id:d,day:d,amount:byDay[d]}});if(hs.length>1){c.appendChild(h("div","meta","Tidy need, last checks (lower is better)"));c.appendChild(spark(hs,"var(--xp)"))}
+A.appendChild(c);
+var sc=h("div","card"),dn=surveyToday();sc.appendChild(h("div","lv",dn?"Home check: done today":"Home check"));
+sc.appendChild(h("div","meta","1 = bad, clean it now · 3 = okay · 5 = clean and tidy. Takes about 30 seconds."));
+var pk={};zs.forEach(function(z){var e=zest(z);pk[z.id]=e==null?3:Math.round(e);var w=h("div");w.style.marginTop="10px";w.appendChild(h("div","",z.name));var r=h("div","row");r.style.marginTop="4px";var bs=[];
+function paint(){bs.forEach(function(b,i){b.className=i+1===pk[z.id]?"":"ghost"})}
+for(var k=1;k<=5;k++)(function(k){var b=btn(String(k),"ghost",function(){pk[z.id]=k;paint()});b.style.flex="1";b.setAttribute("aria-label",z.name+": "+k);bs.push(b);r.appendChild(b)})(k);paint();w.appendChild(r);sc.appendChild(w)});
+var sb=btn(dn?"Redo home check":"Save home check","",function(){var q={};zs.forEach(function(z){q[z.id]=pk[z.id]});var first=!surveyToday();H.log.push({id:"h"+Date.now(),day:dk(new Date()),ts:Date.now(),src:"survey",s:q});save();msg(first?"Home check saved. +5 points.":"Home check updated.");render()});sb.style.marginTop="12px";sc.appendChild(sb);A.appendChild(sc);
+var ez=h("details");ez.appendChild(h("summary","","Edit questions (zones)"));
+zs.forEach(function(z){var r=h("div","row");r.style.alignItems="center";r.appendChild(h("span","empty",z.name));r.appendChild(btn("Remove","ghost",function(){if(zs.length<=1){msg("Keep at least one zone.");return}H.zones=H.zones.filter(function(x){return x.id!==z.id});save();msg("Zone removed.");render()}));ez.appendChild(r)});
+var ar=h("div","row"),ni=inp("text","","New zone"),sp=kv([["0.7","Gets dirty fast"],["0.35","Medium"],["0.2","Slowly"]],"0.35","How fast it gets worse");ni.placeholder="e.g. Balcony, desk, bed";ni.maxLength=40;ar.appendChild(ni);ar.appendChild(sp);
+ar.appendChild(btn("Add zone","ghost",function(){var nm=ni.value.trim();if(!nm){msg("Enter a zone name.");return}H.zones.push({id:"z"+Date.now(),name:nm,d:parseFloat(sp.value)});save();msg("Zone added.");render()}));ez.appendChild(ar);
+ez.appendChild(h("div","meta","Between checks every zone slowly gets worse by itself, so the indicator keeps moving even if you skip a day."));A.appendChild(ez)}
+function bkName(){return "warriors-path-backup-"+dk(new Date())+".json"}
+function bkDone(){st.cfg.bk=dk(new Date());save();msg("Backup saved.");render()}
+function bkSave(){st.cfg.bk=dk(new Date());var txt=JSON.stringify(st),nm=bkName();save();
+try{var f=new File([txt],nm,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nm}).then(bkDone,function(){render()});return}}catch(e){}
+try{var u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){}bkDone()}
+function bkLoad(txt){try{var p=JSON.parse(txt);if(!p||p.v!==3)throw 0;st=p;save();tab="overview";msg("Data loaded.");render();return true}catch(e){msg("This is not a Warrior’s Path backup.");return false}}
+function backup(A){
+var c=sec(A,"Data backup");c.appendChild(h("div","meta","Your data lives only on this phone. Save a file once a week: to Files, Google Drive or send it to yourself."));
+row2(c,"Last backup: "+(st.cfg.bk?(ago(st.cfg.bk)===0?"today":fd(st.cfg.bk)):"never"),null);
+var r0=h("div","row");r0.appendChild(btn("Save backup file","",bkSave));
+var fi=h("input");fi.type="file";fi.accept=".json,application/json,text/plain";fi.style.display="none";fi.setAttribute("aria-label","Load from file");var pend=null;
+var lb=btn("Load from file","ghost",function(){if(pend){bkLoad(pend);return}fi.click()});
+fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var t=String(rd.result);try{var p=JSON.parse(t);if(!p||p.v!==3)throw 0}catch(e){msg("This is not a Warrior’s Path backup.");return}pend=t;lb.textContent="Replace data with this file";msg("Tap again to replace all data with this file.")};rd.readAsText(f)};
+r0.appendChild(lb);c.appendChild(r0);c.appendChild(fi);
+var bk=h("details"),ta=h("textarea"),r1=h("div","row");ta.setAttribute("aria-label","Data backup");bk.appendChild(h("summary","","Text backup (copy and paste)"));
+var ld=btn("Load from field","ghost",function(){if(!ld.dataset.s){ld.dataset.s=1;ld.textContent="Really replace data?";return}
+if(!bkLoad(ta.value)){ld.dataset.s="";ld.textContent="Load from field"}});
+r1.appendChild(btn("Show backup","ghost",function(){ta.value=JSON.stringify(st);ta.focus();ta.select();msg("Copy this text and keep it in your notes or send it to yourself.")}));r1.appendChild(ld);
+bk.appendChild(r1);bk.appendChild(ta);c.appendChild(bk)}
+
+function render(){
+settle();langBar();$("tabs").style.display="none";
+var A=$("app");A.textContent="";var gate=!st.start&&!peek;
+if(gate){startCard(A,true);trAll();return}
+if(tab!==lastTab){lastTab=tab;try{if(tab!=="overview")history.pushState({t:tab},"")}catch(e){}}
+if(st.start&&tab==="overview"){var dn=Math.floor((today0()-new Date(+st.start.slice(0,4),+st.start.slice(5,7)-1,+st.start.slice(8)))/86400000)+1,dm=h("div","meta","Day "+dn+" · started "+fd(st.start));dm.style.justifyContent="center";A.appendChild(dm)}
+({overview:ovr,phys:physScreen,br:brScreen,disc:discScreen,charts:chartsScreen,nds:ndsScreen,need:needScreen,act:actScreen,tst:tstScreen,daily:daily,tests:tests,photo:function(B){langCard(B);profileTab(B)},finance:finance,missions:missionTab,health:healthTab,home:homeTab})[tab](A);if(tab==="photo")backup(A);trAll();window.scrollTo(0,0)}
+try{window.addEventListener("popstate",function(){tab=parent();lastTab=tab;render()})}catch(e){}
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
