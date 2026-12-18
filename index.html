@@ -806,7 +806,7 @@ syStat("Syncing…");
 return token(ask).then(function(t){if(!t){throw ask?"cancel":"auth"}t0=t;return dFind(t)})
 .then(function(x){f=x;return f?dGet(t0,f.id).catch(function(){return null}):null})
 .then(function(x){rem=x&&x.data&&x.data.v===3?x.data:null;
-var m=rem?mrg(sy.base,loc,rem,sy.base&&mt0>(x.savedAt||0)?"l":"r"):loc;
+var m=!rem?loc:(!sy.base&&!loc.start&&rem.start)?rem:mrg(sy.base,loc,rem,sy.base?(mt0>(x.savedAt||0)?"l":"r"):(rem.start||!loc.start?"r":"l"));
 if(rem&&same(m,rem))return m;
 return (f?dVer(t0,f.id):Promise.resolve(null)).then(function(v){if(f&&v&&v.version!==f.version){syAgain=true;throw "race"}
 return dPut(t0,f&&f.id,JSON.stringify({app:"warriors-path",savedAt:Date.now(),data:m}))}).then(function(){return m})})

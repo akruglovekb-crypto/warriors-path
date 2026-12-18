@@ -97,5 +97,11 @@ const back=[...pc3.document.querySelectorAll('button')];
 pc3.WPSYNC.st();pc3.dispatchEvent(new pc3.PopStateEvent('popstate'));await tick();
 ok(!!btn(pc3,'☁ Нажми, чтобы синхронизировать'),'overview shows the tap-to-sync button');
 
-[w0,phone,pc,pc2,pc3].forEach(w=>ok(w.errs.length===0,'no script errors '+w.errs.join('|')));
+// computer signs in first with an empty tracker, phone joins later: phone data must win
+drive.file=null;drive.folder=null;
+const pcA=device();await tick();pcA.WPSYNC.sy().cid=CID;await pcA.WPSYNC.syncNow(true);
+const ph2=device(phoneSeed);await tick();ph2.WPSYNC.sy().cid=CID;await ph2.WPSYNC.syncNow(true);
+ok(ph2.WPSYNC.st().start===yest&&ph2.WPSYNC.st().cfg.lang==='ru'&&JSON.parse(drive.file).data.start===yest,'empty computer first, then phone: phone settings and start date kept');
+await pcA.WPSYNC.syncNow(false);ok(pcA.WPSYNC.st().start===yest,'computer then gets the phone data');
+[w0,phone,pc,pc2,pc3,pcA,ph2].forEach(w=>ok(w.errs.length===0,'no script errors '+w.errs.join('|')));
 console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)})();
