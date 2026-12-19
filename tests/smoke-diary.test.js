@@ -20,7 +20,9 @@ async function open(w){await tick();const d=w.document;
  const tm=w.document.getElementById('smTimer');ok(tm&&/^2 д 12 ч 0[01] мин \d\d с$/.test(tm.textContent),'live timer days/hours/minutes: '+(tm&&tm.textContent));
  const t1=tm.textContent;await tick(1100);ok(w.document.getElementById('smTimer').textContent!==t1,'timer ticks every second');
  ok(/без курения с /.test(app(w)),'start moment shown under the timer');
- ok(/📓 Дневник/.test(app(w))&&/Записей пока нет/.test(app(w)),'diary card on smoke-free screen, empty');
+ ok(w.document.getElementById('diaryBtn')&&w.document.getElementById('diaryBtn').textContent==='📓 Дневник'&&!w.document.getElementById('diary'),'smoke-free screen shows only the diary button');
+ w.document.getElementById('diaryBtn').click();await tick();
+ ok(/Записей пока нет/.test(app(w))&&/Дневник/.test(w.document.body.textContent),'diary screen opens, empty');
  B(w,/^\+ Запись$/).click();await tick();
  const ta=w.document.querySelector('#diary textarea');ok(!!ta,'form opens');
  ta.value='Первый вечер. Тянет after dinner, Health ok.';
@@ -53,8 +55,21 @@ async function open(w){await tick();const d=w.document;
  // before quitting label + slip resets day count
  const w2=boot({quit:k(new Date(q)),quitTs:q,cigs:20,pack:20,cravings:[],slips:[{id:'x'+(Date.now()-5*36e5),day:k(new Date(Date.now()-5*36e5)),ts:Date.now()-5*36e5}],flags:{},reasons:'',
   diary:[{id:'j1',ts:q-36e5,text:'накануне'},{id:'j2',ts:Date.now()-36e5,text:'после срыва'}]});await open(w2);
+ ok(/📓 Дневник \(2 записи\)/.test(w2.document.getElementById('diaryBtn').textContent),'button shows entry count: '+w2.document.getElementById('diaryBtn').textContent);
+ w2.document.getElementById('diaryBtn').click();await tick();
  ok(/до отказа от курения/.test(app(w2)),'entry before quit labelled');
- ok([...w2.document.querySelectorAll('.dy')][0].textContent.includes('День 1 без курения'),'after a slip day count restarts');
+ ok(w2.document.querySelector('details.dyg summary').textContent.includes('День 1 без курения'),'after a slip day count restarts');
+ // folding by day: entries on days 1, 2, 3 -> three groups, newest open, others closed; tap opens
+ const w3=boot({quit:k(new Date(q)),quitTs:q,cigs:20,pack:20,cravings:[],slips:[],flags:{},reasons:'',
+  diary:[{id:'a',ts:q+36e5,text:'д1 а',mood:'🙂'},{id:'b',ts:q+2*36e5,text:'д1 б'},{id:'c',ts:q+30*36e5,text:'д2'},{id:'e',ts:q+55*36e5,text:'д3'}]});await open(w3);
+ w3.document.getElementById('diaryBtn').click();await tick();
+ let gs=[...w3.document.querySelectorAll('details.dyg')];
+ ok(gs.length===3&&/День 3/.test(gs[0].querySelector('summary').textContent)&&/День 1/.test(gs[2].querySelector('summary').textContent),'three day groups, newest first');
+ ok(gs[0].open&&!gs[1].open&&!gs[2].open,'only the newest day is open');
+ ok(/2 записи/.test(gs[2].querySelector('summary').textContent)&&gs[2].querySelectorAll('.dy').length===2,'day 1 holds 2 entries: '+gs[2].querySelector('summary').textContent);
+ gs[2].open=true;gs[2].dispatchEvent(new w3.Event('toggle'));await tick();
+ B(w3,/^\+ Запись$/).click();await tick();gs=[...w3.document.querySelectorAll('details.dyg')];ok(gs[2].open,'opened day stays open after re-render');
+ ok(w3.errs.length===0,'no errors on folded diary '+w3.errs.join(';'));
  // sync merge: both devices add entries, one deletes
  const M=w.WPSYNC.mrg,b=[{id:'a',ts:1,text:'a'},{id:'b',ts:2,text:'b'}];
  const m=M(b,[{id:'a',ts:1,text:'a'},{id:'b',ts:2,text:'b'},{id:'c',ts:3,text:'c'}],[{id:'b',ts:2,text:'b'},{id:'d',ts:4,text:'d'}],'l');
