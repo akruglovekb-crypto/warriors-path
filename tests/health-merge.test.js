@@ -22,7 +22,7 @@ ok(/var\(--ok\)/.test(sb.querySelector('button').getAttribute('style')),'green r
 sb.querySelector('button').click();await tick();
 const a=d.getElementById('app').textContent;
 ok(d.getElementById('ttl').textContent==='Без курения','opens smoke-free screen');
-ok(/Я курил/.test(a),'slip button kept');
+ok(!/Я курил/.test(a)&&/Настройки/.test(a),'slip moved into Settings badge');
 ok(!/Тяга — я держусь/.test(a),'craving button removed');ok(!/Набор против тяги/.test(a),'craving toolbox removed');
 d.querySelector('#navL button').click();await tick();ok(d.getElementById('ttl').textContent==='Здоровье','back goes to Health');
 const s=JSON.parse(w.localStorage.getItem('star-tracker-v3')||'{}');ok(!s.smoke||s.smoke.cravings.length===2,'old cravings kept');

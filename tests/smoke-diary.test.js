@@ -22,7 +22,7 @@ async function open(w){await tick();const d=w.document;
  const tm=w.document.getElementById('smTimer');ok(tm&&/^2 д 12 ч 0[01] мин \d\d с$/.test(tm.textContent),'live timer days/hours/minutes: '+(tm&&tm.textContent));
  const t1=tm.textContent;await tick(1100);ok(w.document.getElementById('smTimer').textContent!==t1,'timer ticks every second');
  ok(/без курения с /.test(app(w)),'start moment shown under the timer');
- ok(dyB(w)&&rcB(w)&&w.document.querySelectorAll('#app .bgrid.two .bw').length===2&&!/Что происходит в организме/.test(app(w))&&!w.document.getElementById('diary'),'two round badges under the timer: diary and recovery');
+ ok(dyB(w)&&rcB(w)&&[...w.document.querySelectorAll('#app .bgrid .bw')].map(x=>x.querySelector('.bdg').getAttribute('aria-label')).join(',')==='Восстановление организма,'+dyB(w).querySelector('.bdg').getAttribute('aria-label')+',Настройки'&&!/Что происходит в организме/.test(app(w))&&!w.document.getElementById('diary'),'two round badges under the timer: diary and recovery');
  ok(dyB(w).textContent==='📓Дневник','diary badge without entries: '+dyB(w).textContent);
  dyB(w).querySelector('button').click();await tick();
  ok(/Записей пока нет/.test(app(w))&&/Дневник/.test(w.document.body.textContent),'diary screen opens, empty');

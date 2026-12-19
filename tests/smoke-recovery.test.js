@@ -48,7 +48,8 @@ async function open(dom){const w=dom.window,d=w.document;await tick();
  const ms=[...w.document.querySelectorAll('#app details')];ok(ms.length===3&&ms[2].open&&!ms[0].open&&/24\/24/.test(ms[0].textContent),'stage groups: months open');
  [...w.document.querySelectorAll('button')].find(b=>/Назад/.test(b.textContent)).click();await tick();
  // 3. Slip now: stages and their points reset.
- const sb=[...w.document.querySelectorAll('#app button')].find(b=>/Я курил/.test(b.textContent));sb.click();sb.click();await tick();
+ [...w.document.querySelectorAll('#app .bdg')].find(b=>b.getAttribute('aria-label')==='Настройки').click();await tick();
+ const sb=[...w.document.querySelectorAll('#app button')].find(b=>/Я сорвался/.test(b.textContent));sb.click();ok(store(w).smoke.slips.length===0&&/Точно сбросить счётчик|Reset the counter/.test(sb.textContent),'first tap only asks');sb.click();await tick();
  ok(store(w).smoke.slips.length===1&&typeof store(w).smoke.slips[0].ts==='number','slip saved with time');
  tx=app(w);
  {const v=await ad(w);ok(v===0,'after slip stage points reset to 0, got '+v)}
