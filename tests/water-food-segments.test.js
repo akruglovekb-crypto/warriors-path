@@ -38,17 +38,25 @@ r=await needs(water([10,0]),23,30);ok(r.water.col==='grey'||r.water.col==='none'
 // quest
 w=device(water([10,0]),13,0);await tick();ok(/Выпить воды/.test(Q(w)),'quest «Выпить воды» shows when red');
 w=device(water([12,40]),13,0);await tick();ok(!/Выпить воды/.test(Q(w)),'no quest right after a glass');
-// food
-const food=(...g)=>{const s=C(base);s.needs.meals=g.map(([sl,h],i)=>({id:'m'+i,day:DAY,ts:at(h),slot:sl,type:'cooked',q:'full'}));return s};
-r=await needs(food(['Breakfast',9]),11);ok(r.food.n===3&&r.food.lit===1&&r.food.col==='green','breakfast at 9: 1 of 3 green at 11 ('+r.food.n+' '+r.food.lit+' '+r.food.col+')');
-r=await needs(food(['Breakfast',9]),13,30);ok(r.food.col==='yellow','4.5 h after: yellow ('+r.food.col+')');
-r=await needs(food(['Breakfast',9]),14,30);ok(r.food.col==='red','5.5 h after: red ('+r.food.col+')');
-w=device(food(['Breakfast',9]),14,30);await tick();ok(/Съесть что-то полноценное/.test(Q(w)),'eat quest when red');
-r=await needs(food(['Breakfast',9],['Lunch',14]),15);ok(r.food.lit===2&&r.food.col==='green'&&r.food.segs[2]==='var(--line)','lunch fills 2nd segment, dinner dim');
-r=await needs(food(['Lunch',13]),14);ok(r.food.segs[0]==='var(--line)'&&r.food.segs[1]!=='var(--line)','skipped breakfast stays dim, lunch lit');
-r=await needs(food(['Breakfast',9],['Lunch',13],['Dinner',18]),23,50);ok(r.food.lit===3&&r.food.col==='green','after dinner: all 3 green till morning ('+r.food.col+')');
-r.w.document.querySelector('button[aria-label="Еда"]').click();await tick();ok(/ужин съеден/.test(A(r.w)),'card says dinner done');
-const sk=food(['Breakfast',9]);sk.needs.meals.push({id:'s',day:DAY,ts:at(13),slot:'Lunch',type:'skipped',q:null});
-r=await needs(sk,14,30);ok(r.food.lit===1&&r.food.col==='red','skipped lunch does not fill or reset ('+r.food.lit+' '+r.food.col+')');
+// food: windows 9-11, 14-17, 21-23 by default; quality fills segments
+const food=(...g)=>{const s=C(base);s.needs.meals=g.map(([sl,h,q,mm],i)=>({id:'m'+i,day:DAY,ts:at(h,mm),slot:sl,type:'cooked',q:q||'full'}));return s};
+const fbg=r=>r.w.document.querySelector('button[aria-label="Еда"]').style.background;
+r=await needs(food(),8,30);ok(r.food.n===3&&r.food.lit===0&&r.food.col==='none'&&!/--bad|--xp/.test(fbg(r)),'8:30 before breakfast window: nothing red or yellow');
+let w2=device(food(),9,30);await tick();ok(/Пора завтракать/.test(Q(w2)),'9:30 no breakfast: quest «Пора завтракать» (yellow)');
+r=await needs(food(),11,30);w2=device(food(),11,30);await tick();ok(/Завтрак пропущен/.test(Q(w2)),'11:30 no breakfast: missed (red) quest');
+r=await needs(food(['Breakfast',10]),12);ok(r.food.lit===1&&r.food.col==='green','full breakfast: 1 of 3 green ('+r.food.lit+' '+r.food.col+')');
+r=await needs(food(['Breakfast',10]),15);w2=device(food(['Breakfast',10]),15);await tick();ok(/Пора обедать/.test(Q(w2)),'15:00 lunch window open, no lunch: yellow quest');
+r=await needs(food(['Breakfast',10]),17,30);ok(r.food.col==='red','17:30 lunch missed: red ('+r.food.col+')');
+r=await needs(food(['Breakfast',10],['Lunch',15,'mid']),16);ok(r.food.col==='green'&&r.food.segs.length===4,'half lunch: half segment, green right after ('+r.food.col+' '+r.food.segs.length+')');
+r=await needs(food(['Breakfast',10],['Lunch',15,'mid']),17,30);ok(r.food.col==='yellow','half lunch 2.5 h ago: yellow ('+r.food.col+')');
+r=await needs(food(['Breakfast',10],['Lunch',15,'empty']),16);ok(r.food.col==='yellow','empty lunch counts as not eaten: yellow in window ('+r.food.col+')');
+r=await needs(food(['Breakfast',10],['Snack',15]),15,30);ok(r.food.col==='green','snack in lunch window = half lunch ('+r.food.col+')');
+r=await needs(food(['Breakfast',10],['Lunch',15],['Dinner',22]),23,50);ok(r.food.lit===3&&r.food.col==='green','dinner eaten: all 3 green ('+r.food.col+')');
+r.w.document.querySelector('button[aria-label="Еда"]').click();await tick();ok(/ужин съеден/.test(A(r.w))&&/✓ Завтрак · ✓ Обед · ✓ Ужин/.test(A(r.w)),'card says dinner done');
+const sk=food(['Breakfast',10]);sk.needs.meals.push({id:'s',day:DAY,ts:at(15),slot:'Lunch',type:'skipped',q:null});
+r=await needs(sk,17,30);ok(r.food.lit===1&&r.food.col==='red','skipped lunch: red after window ('+r.food.lit+' '+r.food.col+')');
+const pw=food();pw.profile.meals={b:'07:00',l:'12:00',d:'18:00'};pw.profile.mealsTo={b:'08:00',l:'13:00',d:'19:00'};
+w2=device(pw,8,30);await tick();ok(/Завтрак пропущен/.test(Q(w2)),'custom windows from profile are used');
+const old=food();old.profile.meals={b:'07:00',l:'',d:''};w2=device(old,8,30);await tick();ok(!/Пора завтракать|Завтрак пропущен/.test(Q(w2)),'old single meal time without end: default windows');
 ok(r.w.errs.length===0&&w.errs.length===0,'no errors');
 console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)})();
