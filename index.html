@@ -250,10 +250,10 @@ if(o.some(function(x){return x.c==="over"}))col="var(--bad)";else if(o.length)co
 function branches(){var fs=0,fn=0,worst="fresh";function fr(q){if(q.c!=="none"){fn++;fs+=q.c==="fresh"?1:q.c==="stale"?.5:0;if(q.c==="over")worst="over";else if(q.c==="stale"&&worst!=="over")worst="stale"}}
 ACTS.forEach(function(a){fr(hst(a[0]))});st.tests.forEach(function(t){fr(tst(t))});
 var ne=brSt(["need:"]),ho=brSt(["home:"]),fi=brSt(["chk:loan","chk:sav"]),S=smk(),fe=st.fin.loan.entries.length||st.fin.sav.entries.length;
-var gp=grpStat(ACTB("phys"),st.tests);
+var pa=physToday();
 function bst(b){var g=grpStat(ACTB(b),[]);return{ic:BRN[b].ic,lb:BRN[b].n,pct:g.pct,col:g.col,fn:function(){curBr=b;go("br")}}}
 var D=disc(),dc=!st.start||!D.g?"var(--mute)":D.pct>=70?"var(--ok)":D.pct>=40?"var(--xp)":"var(--bad)";
-return[{ic:"💪",lb:"Physical",pct:gp.pct,col:gp.col,fn:function(){go("phys")}},
+return[{ic:"💪",lb:"Physical",pct:pa.pct,col:pa.col,fn:function(){go("phys")}},
 {ic:"🍽",lb:"Needs",pct:ne.pct,col:ne.col,fn:function(){go("nds")}},
 {ic:"🏠",lb:"Home",pct:ho.pct,col:ho.col,fn:function(){go("home")}},
 {ic:S.set&&!S.future?(st.profile&&st.profile.priv?"•":String(S.total)):"🫁",lb:"Health",pct:S.set&&!S.future?Math.min(100,S.total/30*100):0,col:S.set?(S.future?"var(--xp)":"var(--ok)"):"var(--mute)",fn:function(){hsub="smoke";go("health")}},
@@ -298,6 +298,9 @@ var curBr="int",curNeed="food";
 var BRN={int:{n:"Intellect",ic:"🧠",ideas:["English lessons","Vietnamese","Piano","Reading"],ph:"e.g. English lessons"},lead:{n:"Leadership",ic:"👑",ideas:["Teacher observations","Prepare monthly training","Attend training"],ph:"e.g. Teacher observations"},look:{n:"Appearance",ic:"✨",ideas:["Skincare","Grooming","Posture"],ph:"e.g. Skincare"}};
 function actBr(k){var x=st.skills.filter(function(y){return y.k===k})[0];return x?x.b:"phys"}
 function ACTB(b){return ACTS.filter(function(a){return actBr(a[0])===b})}
+// Physical badge on the hub: activities done today. 2+ = green, 1 = yellow (like Needs), 0 = red.
+function physToday(){var e=st.days[dk(new Date())],n=ACTB("phys").filter(function(a){return mins(e,a[0])>0}).length;
+if(!st.start)return{n:0,pct:0,col:stc("none")};return{n:n,pct:n>=2?100:n===1?50:100,col:n>=2?stc("fresh"):n===1?stc("stale"):stc("over")}}
 function grpStat(acts,tests){var fs=0,fn=0,worst="fresh";function fr(q){if(q.c!=="none"){fn++;fs+=q.c==="fresh"?1:q.c==="stale"?.5:0;if(q.c==="over")worst="over";else if(q.c==="stale"&&worst!=="over")worst="stale"}}
 acts.forEach(function(a){fr(hst(a[0]))});(tests||[]).forEach(function(t){fr(tst(t))});return{pct:fn?fs/fn*100:0,col:fn?stc(worst):stc("none"),n:fn}}
 function disc(){var ks=[];for(var i=0;i<7;i++)ks.push(dayKey(i));var g=0,m=0,over=0;ACTS.forEach(function(a){var q=st.cfg.goals[a[0]];if(!q)return;g+=q;m+=Math.min(q,ks.filter(function(k){return mins(st.days[k],a[0])>0}).length);if(hst(a[0]).c==="over")over++});var ql=qlog(),sk=Object.keys(ql.skip||{}).length,fl=(st.missions||[]).filter(function(x){return x.failed}).length;return{pct:g?m/g*100:0,g:g,m:m,over:over,skip:sk,fail:fl}}
