@@ -13,7 +13,7 @@ const day=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()
 const hold=d.querySelector('.hold.tap');ok(hold&&hold.getAttribute('role')==='button','photo is a button');
 ok(hold.textContent.includes('Мои статы'),'chip on photo: '+hold.textContent);
 hold.click();await tick();ok(T()==='Мои статы','title '+T());
-ok(/Физическая сила ?0 \/ 18/.test(A()),'power ring text: '+A().slice(0,80));
+ok(/Физическая сила ?0 \/ 32/.test(A()),'power ring text: '+A().slice(0,80));
 ok(A().includes('Отжимания')&&A().includes('ур. 0 из 6'),'push-ups level');
 ok(A().includes('Следующая отметка 5 повт.'),'next mark');
 ok(A().includes('+1 повт. до ур. 1'),'delta to next');

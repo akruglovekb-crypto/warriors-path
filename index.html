@@ -125,7 +125,7 @@ html[lang=ru] .sil::after{content:"скан ожидается"}
 .shd{display:flex;gap:12px;align-items:center}.shd>div:nth-child(2){flex:1;min-width:0}.shd .nm{font-weight:700;font-size:1.1rem}
 .sic{width:46px;height:46px;flex:none;border:1px solid var(--glow);border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 .8rem Orbitron,sans-serif;color:var(--glow);box-shadow:0 0 14px -4px var(--glow);background:var(--bg)}
 .sval{text-align:right}.sval b{display:block;font:800 1.8rem/1 Orbitron,"Exo 2",sans-serif}.sval span{font-size:.75rem;color:var(--mute)}
-.pips{display:grid;gap:5px;margin:12px 0 8px;text-align:center;font-size:.75rem;color:var(--mute)}.pips i{display:block;height:10px;border-radius:3px;background:var(--line);margin-bottom:2px;box-sizing:border-box}.pips .on i{background:linear-gradient(90deg,var(--glow),var(--xp))}.pips .nx{color:var(--xp);font-weight:700}.pips .nx i{background:transparent;border:1px solid var(--xp);animation:nxg 1.8s infinite}
+.pips{display:grid;gap:5px;margin:12px 0 8px;text-align:center;font-size:.75rem;color:var(--mute)}.pips>div{white-space:nowrap}.pips i{display:block;height:10px;border-radius:3px;background:var(--line);margin-bottom:2px;box-sizing:border-box}.pips .on i{background:linear-gradient(90deg,var(--glow),var(--xp))}.pips .nx{color:var(--xp);font-weight:700}.pips .nx i{background:transparent;border:1px solid var(--xp);animation:nxg 1.8s infinite}
 @keyframes nxg{50%{box-shadow:0 0 12px rgba(255,179,71,.7)}}@media (prefers-reduced-motion:reduce){.pips .nx i{animation:none}}
 .snext{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:.9rem}.snext b{color:var(--xp)}.srec{display:flex;justify-content:space-between;gap:10px}.srec span:last-child{color:var(--ok);white-space:nowrap}.card.goal{border-color:var(--xp)}
 </style>
@@ -141,13 +141,13 @@ html[lang=ru] .sil::after{content:"скан ожидается"}
 (function(){
 var KEY="star-tracker-v3",OLD="star-tracker-v2";
 // Swim test is distance, higher = better (replaced the old "100 m swim" time test t3)
-var SWIM={id:"t4",name:"Swim distance",unit:"meters",dir:"max",start:null,marks:[50,100,150,200,250,300]};
+var SWIM={id:"t4",name:"Swim distance",unit:"meters",dir:"max",start:null,marks:[50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000]};
 var ACTB0=[["morning","Morning routine"],["walk","Walking"],["swim","Swimming"],["home","Home workout"],["rec","Recovery / mobility"]];
 var ACTS=ACTB0.slice();
 var RN=["Novice","Fighter","Warrior","Master","Sovereign","Legend"];
 var TABS=[["overview","Overview"],["daily","Daily"],["tests","Tests"],["photo","Profile"],["finance","Finance"],["missions","Missions"],["health","Health"],["home","Home"]];
 function def(){return{v:3,days:{},
-tests:[{id:"t1",name:"Push-ups",unit:"reps",dir:"max",start:4,marks:[5,7,10,15,20,30]},{id:"t2",name:"Pull-ups",unit:"reps",dir:"max",start:0,marks:[1,3,5,8,10,15]},JSON.parse(JSON.stringify(SWIM))],mg:{swim:1},
+tests:[{id:"t1",name:"Push-ups",unit:"reps",dir:"max",start:4,marks:[5,7,10,15,20,30]},{id:"t2",name:"Pull-ups",unit:"reps",dir:"max",start:0,marks:[1,3,5,8,10,15]},JSON.parse(JSON.stringify(SWIM))],mg:{swim:1,swim2:1},
 results:[],photos:[],cfg:{xp:100,goals:{morning:5,walk:4,swim:3,home:3,rec:2},ranks:[0,300,900,2000,4000,8000]}}}
 var st=def(),tab="overview",peek=false;
 function pad(n){return n<10?"0"+n:""+n}
@@ -158,11 +158,13 @@ if(raw){var p=JSON.parse(raw);if(p&&p.v===3)st=p}
 else{var o=localStorage.getItem(OLD);if(o){var q=JSON.parse(o);if(q&&q.v===2){st.tests=q.tests||st.tests;st.results=(q.results||[]).map(function(r){return{id:r.id,testId:r.testId,value:r.value,day:dk(new Date(r.ts))}});st.photos=q.photos||[]}}}}catch(e){}
 // One-time move from the "100 m swim" time test (t3) to the swim distance test (t4).
 // t3 is dropped only if it is untouched and has no results; otherwise it stays so no data is lost.
-function migSwim(s){if(!s||!Array.isArray(s.tests))return;s.mg=s.mg||{};if(s.mg.swim)return;s.mg.swim=1;
+function migSwim(s){if(!s||!Array.isArray(s.tests))return;s.mg=s.mg||{};if(!s.mg.swim){s.mg.swim=1;
 var i=-1;s.tests.forEach(function(t,j){if(t.id==="t3"&&t.name==="100 m swim"&&t.unit==="sec")i=j});
 var has=s.tests.some(function(t){return t.id===SWIM.id});
 if(i>=0&&!(s.results||[]).some(function(r){return r.testId==="t3"})){s.tests.splice(i,1);if(!has)s.tests.splice(i,0,JSON.parse(JSON.stringify(SWIM)))}
 else if(!has)s.tests.push(JSON.parse(JSON.stringify(SWIM)))}
+// Marks went from 50-300 to every 50 m up to 1000 m: update only if the user has not edited them.
+if(!s.mg.swim2){s.mg.swim2=1;s.tests.forEach(function(t){if(t.id===SWIM.id&&t.marks.join()==="50,100,150,200,250,300")t.marks=SWIM.marks.slice()})}}
 migSwim(st);
 if(!st.fin)st.fin={cur:"VND",loan:{start:null,entries:[]},sav:{goal:null,entries:[]}};
 function $(i){return document.getElementById(i)}
@@ -376,7 +378,9 @@ st.tests.forEach(function(t){var b=best(t),L0=tlv(t,b),L=elv(t),M=t.marks.length
 if(TIC[t.id])ic.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC[t.id]+'</svg>';else ic.textContent=t.name.slice(0,2).toUpperCase();hdr.appendChild(ic);
 var nmb=h("div");nmb.appendChild(h("div","nm",t.name));nmb.appendChild(h("div","lv","lv "+L+" of "+M+(L<L0?" (−"+(L0-L)+")":"")));hdr.appendChild(nmb);
 var vb=h("div","sval"),fv=sfmt(b,t);vb.appendChild(h("b","",fv));vb.appendChild(h("span","",b==null?t.unit:fv.indexOf(":")>=0?"min:sec":"best"+", "+t.unit));hdr.appendChild(vb);c.appendChild(hdr);
-if(M){var pp=h("div","pips");pp.style.gridTemplateColumns="repeat("+M+",minmax(0,1fr))";t.marks.forEach(function(m,j){var d=h("div",j<L0?"on":j===L0?"nx":"");d.appendChild(h("i"));d.appendChild(document.createTextNode(sfmt(m,t)));pp.appendChild(d)});c.appendChild(pp)}
+if(M){var pp=h("div","pips");pp.style.gridTemplateColumns="repeat("+M+",minmax(0,1fr))";var K=M>8?Math.ceil(M/5):1;t.marks.forEach(function(m,j){var d=h("div",j<L0?"on":j===L0?"nx":"");d.appendChild(h("i"));
+// many marks: label every K-th one and the next mark, never two labels side by side
+var lb=K===1||j===L0||((j+1)%K===0&&Math.abs(j-L0)>1);d.appendChild(h("span","",lb?sfmt(m,t):"\u00a0"));pp.appendChild(d)});c.appendChild(pp)}
 var sn=h("div","snext"),tx=h("div");if(nx!=null){tx.appendChild(document.createTextNode("Next mark "));tx.appendChild(h("b","",sunit(nx,t)));if(b!=null){var df=Math.abs(nx-b);tx.appendChild(h("div","empty",(t.dir==="max"?"+":"−")+sunit(df,t)+" to level "+(L0+1)));var ra=df/Math.max(1e-9,Math.abs(nx-(L0>0?t.marks[L0-1]:0)));if(!gl||ra<gl.ra)gl={t:t,ra:ra,txt:t.name+": "+(t.dir==="max"?"+":"−")+sunit(df,t)+" to level "+(L0+1)}}}else tx.appendChild(h("span","empty",M?"all marks reached":"set your marks"));
 sn.appendChild(tx);var sp=tspark(t);if(sp)sn.appendChild(sp);c.appendChild(sn);
 var se=tseries(t),fst=t.start!=null?t.start:se.length?se[0].value:null,lt=lastTest(t),ft=[];if(lt)ft.push("last test "+fds(lt));if(fst!=null&&b!=null&&fst!==b)ft.push("progress: "+sunit(fst,t)+" → "+sunit(b,t));

@@ -1,6 +1,6 @@
 // Service worker: makes the app open offline.
 // Bump VERSION on every release so phones pick up the new index.html.
-var VERSION = "wp-v15";
+var VERSION = "wp-v16";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 
 self.addEventListener("install", function (e) {
