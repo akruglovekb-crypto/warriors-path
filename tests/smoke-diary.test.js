@@ -17,6 +17,9 @@ async function open(w){await tick();const d=w.document;
  // old data without diary: loads, quit 2.5 days ago
  const q=Date.now()-60*36e5;
  const w=boot({quit:k(new Date(q)),quitTs:q,cigs:20,price:36000,pack:20,cravings:[],slips:[],flags:{},reasons:''});await open(w);
+ const tm=w.document.getElementById('smTimer');ok(tm&&/^2 д 12 ч 0[01] мин \d\d с$/.test(tm.textContent),'live timer days/hours/minutes: '+(tm&&tm.textContent));
+ const t1=tm.textContent;await tick(1100);ok(w.document.getElementById('smTimer').textContent!==t1,'timer ticks every second');
+ ok(/без курения с /.test(app(w)),'start moment shown under the timer');
  ok(/📓 Дневник/.test(app(w))&&/Записей пока нет/.test(app(w)),'diary card on smoke-free screen, empty');
  B(w,/^\+ Запись$/).click();await tick();
  const ta=w.document.querySelector('#diary textarea');ok(!!ta,'form opens');
@@ -57,4 +60,4 @@ async function open(w){await tick();const d=w.document;
  const m=M(b,[{id:'a',ts:1,text:'a'},{id:'b',ts:2,text:'b'},{id:'c',ts:3,text:'c'}],[{id:'b',ts:2,text:'b'},{id:'d',ts:4,text:'d'}],'l');
  ok(JSON.stringify(m.map(x=>x.id))==='["b","c","d"]','merge: adds from both devices, delete kept');
  ok(w.errs.length===0&&w2.errs.length===0,'no script errors '+w.errs.concat(w2.errs).join(';'));
- if(fails)process.exitCode=1})();
+ process.exit(fails?1:0)})(); // the live smoke-free timer keeps jsdom running

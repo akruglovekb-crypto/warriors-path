@@ -68,4 +68,5 @@ async function open(dom){const w=dom.window,d=w.document;await tick();
  const ds=[...w.document.querySelectorAll('#app details')].filter(x=>/Первые сутки|Дни 2–14|Месяцы 1–12/.test(x.querySelector('summary').textContent));
  ok(ds.length===3&&/24\/24/.test(ds[0].textContent)&&ds[2].open&&!ds[0].open,'3 groups, months open: '+ds.map(x=>x.querySelector('summary').textContent).join(' | '));
  if(!process.exitCode)console.log('all passed');
+ process.exit(); // the live smoke-free timer keeps jsdom running
 })();
