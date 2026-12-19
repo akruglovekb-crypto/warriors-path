@@ -10,7 +10,7 @@ const errs=[];dom.window.addEventListener('error',e=>errs.push(e.message));retur
 // fresh install
 let {w,errs}=open(null);await tick();
 let s=w.WPSYNC.st();ok(s.tests.map(t=>t.id).join()==='t1,t2,t4','fresh: tests t1,t2,t4');
-const t4=s.tests[2];ok(t4.unit==='meters'&&t4.dir==='max'&&t4.marks.join()==='100,200,400,700,1000,1500','t4 meters, higher better, marks');
+const t4=s.tests[2];ok(t4.unit==='meters'&&t4.dir==='max'&&t4.marks.join()==='50,100,150,200,250,300','t4 meters, higher better, marks');
 ok(w.WPSYNC.T('Swim distance')==='Плавание: дистанция'&&w.WPSYNC.T('best: 300 meters')==='лучшее: 300 м','RU name and unit');
 // old device data, no swim results -> t3 replaced in place
 const base=JSON.parse(JSON.stringify(s));base.tests=JSON.parse(JSON.stringify(OLD));delete base.mg;base.results=[{id:'r1',testId:'t1',value:7,day:'2026-12-19'}];
