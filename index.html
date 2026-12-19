@@ -1056,6 +1056,7 @@ function kzDE(d){var e=st.days[d]||{m:{},energy:"",mood:"",intensity:"",note:""}
 var KZP={results:function(){return st.results},weights:function(){return st.weights},water:function(){return nd().water},meals:function(){return nd().meals},
 cravings:function(){return st.smoke.cravings},rest:function(){return nd().rest},slips:function(){return st.smoke.slips},home:function(){return st.home.log}};
 function kzPush(k,x){var a=KZP[k]();if(typeof x.ts==="number")kzIns(a,x);else a.push(x);return{t:"rm",k:k,id:x.id}}
+// quit {ts} sets the quit moment (S.quit day + exact quitTs); {day} alone in the future plans a quit day. Undo restores the previous one.
 // rest {k: massage|book|movie|games|friends|cinema|date|cat|lazy (or its EN/RU name), min} adds minutes to the Rest scale; act with one of these names is taken as rest too.
 // returns undo info, or null when the entry can't be applied
 function kzDo(e){var d=kzDay(e),ts=kzTs(e,d),id="kz"+e.id,N=nd(),v,p,de;
@@ -1072,6 +1073,7 @@ case "note":v=String(e.text||"").trim().slice(0,300);if(!v)return null;de=kzDE(d
 case "rest":p=kzRest(e.k);v=Math.round(+e.min);if(!p||!(v>0&&v<=1440))return null;return kzPush("rest",{id:id,day:d,ts:ts,k:p,min:v});
 case "craving":return kzPush("cravings",{id:id,ts:ts});
 case "slip":return kzPush("slips",{id:id,day:d});
+case "quit":var S0=st.smoke;p={q:S0.quit||null,qt:S0.quitTs};if(typeof e.ts!=="number"&&d>dk(new Date())){S0.quit=d;delete S0.quitTs}else{if(ts>Date.now()+6e4)return null;S0.quit=dk(new Date(ts));S0.quitTs=ts}return{t:"quit",prev:p};
 case "groc":p=N.groc||null;N.groc=d;return{t:"groc",prev:p};
 case "clean":var zn=kzLow(e.zone),z=hz().filter(function(x){return kzLow(x.id)===zn||kzLow(x.n)===zn||kzLow(RU[x.n])===zn})[0];if(!z)return null;
 var s={};s[z.id]=Math.max(1,Math.min(5,Math.round(+e.v)||5));return kzPush("home",{id:id,day:d,ts:ts,src:"clean",s:s});
@@ -1083,6 +1085,7 @@ else if(u.t==="act"){de=st.days[u.day];if(de&&de.m){var v=(+de.m[u.a]||0)-u.min;
 else if(u.t==="sleep"){N.sleep=N.sleep.filter(function(x){return x.day!==u.day});if(u.prev!=null)N.sleep.push({day:u.day,hours:u.prev})}
 else if(u.t==="fld"){de=st.days[u.day];if(de)de[u.f]=u.prev}
 else if(u.t==="groc")N.groc=u.prev;
+else if(u.t==="quit"){st.smoke.quit=u.prev.q;if(typeof u.prev.qt==="number")st.smoke.quitTs=u.prev.qt;else delete st.smoke.quitTs}
 else if(u.t==="mis"){var m=st.missions.filter(function(x){return x.id===u.id})[0];if(m)delete m.done}}
 function kzApply(list){settle();var K=kzS(),said=[],n=0,br=rk(pts());
 (Array.isArray(list)?list:[]).forEach(function(e){if(!isO(e)||typeof e.id!=="string"||!e.id||K.done[e.id])return;var r=null,now=Date.now();
