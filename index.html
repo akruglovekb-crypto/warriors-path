@@ -142,13 +142,14 @@ html[lang=ru] .sil::after{content:"скан ожидается"}
 var KEY="star-tracker-v3",OLD="star-tracker-v2";
 // Swim test is distance, higher = better (replaced the old "100 m swim" time test t3)
 var SWIM={id:"t4",name:"Swim distance",unit:"meters",dir:"max",start:null,marks:[50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000]};
-var ACTB0=[["morning","Morning routine"],["walk","Walking"],["swim","Swimming"],["home","Home workout"],["rec","Recovery / mobility"]];
+var ACTB0=[["morning","Morning routine"],["walk","Walking"],["swim","Swimming"],["home","Home workout"]];
+// "rec" (Recovery / mobility) was an activity until wp-v17; it became the Rest scale in Needs. Old rec minutes stay in the data untouched.
 var ACTS=ACTB0.slice();
 var RN=["Novice","Fighter","Warrior","Master","Sovereign","Legend"];
 var TABS=[["overview","Overview"],["daily","Daily"],["tests","Tests"],["photo","Profile"],["finance","Finance"],["missions","Missions"],["health","Health"],["home","Home"]];
 function def(){return{v:3,days:{},
 tests:[{id:"t1",name:"Push-ups",unit:"reps",dir:"max",start:4,marks:[5,7,10,15,20,30]},{id:"t2",name:"Pull-ups",unit:"reps",dir:"max",start:0,marks:[1,3,5,8,10,15]},JSON.parse(JSON.stringify(SWIM))],mg:{swim:1,swim2:1},
-results:[],photos:[],cfg:{xp:100,goals:{morning:5,walk:4,swim:3,home:3,rec:2},ranks:[0,300,900,2000,4000,8000]}}}
+results:[],photos:[],cfg:{xp:100,goals:{morning:5,walk:4,swim:3,home:3},ranks:[0,300,900,2000,4000,8000]}}}
 var st=def(),tab="overview",peek=false;
 function pad(n){return n<10?"0"+n:""+n}
 function dk(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
@@ -179,6 +180,7 @@ try{window.addEventListener("beforeinstallprompt",function(e){e.preventDefault()
 Object.assign(RU,{"Sync with Google Drive":"Синхронизация через Google Диск","Keeps your phone and computer in step. Data is kept in the “Путь воина” folder on your Google Drive; the app sees no other files.":"Держит данные телефона и компьютера одинаковыми. Они хранятся в папке «Путь воина» на твоём Google Диске; другие файлы приложение не видит.","Paste the Client ID from Google Cloud.":"Вставь Client ID из Google Cloud.","Sync is off on this device.":"На этом устройстве синхронизация выключена.","Sign in with Google":"Войти через Google","Sync now":"Синхронизировать","Turn off sync":"Выключить синхронизацию","Sync turned off.":"Синхронизация выключена.","Not synced yet":"Ещё не синхронизировано","Last sync: ":"Последняя синхронизация: ","Syncing…":"Синхронизация…","Synced.":"Синхронизировано.","Sign-in was cancelled.":"Вход отменён.","Sign-in expired. Tap Sync now.":"Вход истёк. Нажми «Синхронизировать».","No internet or Google Drive is unavailable. Will try again later.":"Нет интернета или Google Диск недоступен. Попробую позже.","☁ Tap to sync":"☁ Нажми, чтобы синхронизировать"});
 Object.assign(RU,{"First day by the hour":"Первые сутки по часам","Days 2–14":"Дни 2–14","Months 1–12":"Месяцы 1–12","A full year without cigarettes. All stages passed!":"Целый год без сигарет. Все этапы пройдены!","No date yet? Pick a day or tap I quit today.":"Даты пока нет? Выбери день или нажми «Я бросаю сегодня».","cigarettes not smoked: ":"не выкурено сигарет: ","Body recovery": "Восстановление организма", "Smoke-free for ": "Без курения уже ", "stages passed: ": "этапов пройдено: ", "Normal now: ": "Сейчас нормально: ", "Next in ": "Через ", "in ": "через ", "A full year without cigarettes. All stages passed!": "Все этапы пройдены. Организм восстановился настолько, насколько это может измерить наука.", "A slip is not the end. Your total days and best streak stay. Recovery stages and their points start over. Start again now.": "Срыв — не конец. Общее число дней и лучшая серия сохраняются. Этапы восстановления и их очки начинаются заново. Начни снова прямо сейчас.", "20 minutes": "20 минут", "12 hours": "12 часов", "Nine months": "Девять месяцев", "Five years": "Пять лет", "Ten years": "Десять лет", "Fifteen years": "Пятнадцать лет", "Pulse and blood pressure go down.": "Пульс и давление снижаются.", "Carbon monoxide in the blood is back to normal. Blood carries oxygen properly again.": "Угарный газ в крови вернулся к норме. Кровь снова нормально несёт кислород.", "Nicotine level is falling. Cravings come in waves, each passes in a few minutes.": "Никотин в крови падает. Тяга приходит волнами, каждая проходит за несколько минут.", "Nicotine has left the body. Taste and smell start to come back. Withdrawal peaks around now, then it gets easier.": "Никотин вышел из организма. Начинают возвращаться вкус и запах. Примерно сейчас пик ломки, дальше легче.", "The hardest week is behind you. Sleep and mood start to settle.": "Самая трудная неделя позади. Сон и настроение начинают выравниваться.", "Circulation improves. Walking and stairs get easier.": "Улучшается кровообращение. Легче ходить и подниматься по лестнице.", "Most withdrawal symptoms are over. After 4 weeks you are 5 times more likely to stay smoke-free.": "Большинство симптомов ломки позади. После 4 недель шанс не закурить снова в 5 раз выше.", "Lungs work better. Cravings are rare and mild.": "Лёгкие работают лучше. Тяга редкая и слабая.", "Less coughing and shortness of breath. Lungs clean themselves again, fewer colds.": "Меньше кашля и одышки. Лёгкие снова очищаются сами, реже простуды.", "The added risk of heart disease is half that of a smoker.": "Дополнительный риск болезней сердца вдвое ниже, чем у курящего.", "Stroke risk falls to that of a non-smoker. Risk of mouth and throat cancer is halved.": "Риск инсульта снижается до уровня некурящего. Риск рака рта и горла вдвое ниже.", "Risk of dying from lung cancer is about half that of a smoker.": "Риск умереть от рака лёгких примерно вдвое ниже, чем у курящего.", "Heart disease risk is the same as for someone who never smoked.": "Риск болезней сердца как у человека, который никогда не курил.", "Cravings come in waves from the first hours. Each wave passes in a few minutes.": "Тяга приходит волнами с первых часов. Каждая волна проходит за несколько минут.", "Withdrawal is building: irritability, anxiety, poor sleep and dizziness are normal. Day 3 is usually the peak.": "Ломка нарастает: раздражительность, тревога, плохой сон и головокружение — это нормально. Обычно пик на 3-й день.", "Past the peak. Still tough, but each day is a little easier. Do not swap cigarettes for snacks.": "Пик позади. Ещё тяжело, но каждый день чуть легче. Не заменяй сигареты перекусами.", "Sleep and mood are settling. A cough may come as the lungs clean up: that is a good sign.": "Сон и настроение выравниваются. Может появиться кашель — лёгкие очищаются, это хороший знак.", "Most symptoms fade over 3–4 weeks. Cravings get rarer but can be sudden: keep the toolbox close.": "Большинство симптомов уходит за 3–4 недели. Тяга реже, но может накатить внезапно: держи набор против тяги под рукой.", "Occasional cravings can return even months later. They pass in minutes.": "Редкая тяга может вернуться и через месяцы. Она проходит за минуты."});
 Object.assign(RU,{"My stats":"Мои статы","My stats ›":"Мои статы ›","Open my stats":"Открыть мои статы","Physical power":"Физическая сила","test levels reached":"уровней тестов взято","Rank: ":"Ранг: ","records in 30 days":"рекордов за 30 дней","points from tests":"очков за тесты","days to retest":"дн. до пересдачи","Skills":"Навыки","Nearest goal":"Ближайшая цель","Records":"Рекорды","best":"лучшее","min:sec":"мин:сек","Next mark ":"Следующая отметка "," to level ":" до ур. ","progress: ":"прогресс: ","last test ":"последний тест ","first result":"первый результат","No tests yet.":"Тестов пока нет.","Log a result in Tests and your records show up here.":"Запиши результат в «Тестах», и здесь появятся рекорды.","Closest level-up, worth +":"Ближе всего новый уровень, это +"," points.":" очков.","All levels done. Add harder marks in Tests.":"Все уровни взяты. Добавь отметки посложнее в «Тестах»."});
+Object.assign(RU,{"Massage":"Массаж","Fiction book":"Художественная книга","Movie or series at home":"Фильм или сериал дома","Video games":"Видеоигры","Friends and family: meet or call":"Друзья и близкие: встреча или созвон","Cinema":"Поход в кино","Date night":"Свидание","Playing with Kuzya the cat":"Игра с котом Кузей","Lazy evening":"Ленивый вечер без дел","Rest":"Отдых","Rest scale: ":"Шкала отдыха: ","Rest scale ":"Шкала отдыха ","Rest scale is red: take a break":"Шкала отдыха красная: пора отдохнуть","Rest soon":"Скоро нужен отдых","red in ~":"до красного ~","time to rest":"пора отдыхать","Norm: 1 hour a day.":"Норма: 1 час в день.","needs rest":"нужен отдых","Open Rest":"Открыть отдых","Rested today":"Отдых сегодня есть","starts with the game":"начнётся с игрой","The scale starts draining when the game starts.":"Шкала начнёт убывать, когда начнётся игра.","Not a mission: a scale. Rest fills it, time drains it. One hour of rest a day keeps it level; about 3 days without rest and it turns red.":"Не миссия, а шкала. Отдых её наполняет, время опустошает. Час отдыха в день держит её на уровне; примерно 3 дня без отдыха, и она красная.","Minutes":"Минуты","Enter minutes between 1 and 1440.":"Введите минуты от 1 до 1440."});
 var RUKEYS=Object.keys(RU).sort(function(a,b){return b.length-a.length}),RURE=null;
 function esc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 (function(){var parts=RUKEYS.map(function(k){var p=esc(k);if(/^[A-Za-z0-9]/.test(k))p="(?<![A-Za-z0-9])"+p;if(/[A-Za-z0-9]$/.test(k))p=p+"(?![A-Za-z])";return p});RURE=new RegExp(parts.join("|"),"g")})();
@@ -197,7 +199,7 @@ if(!ov){var bk=btn("← Back","ghost",function(){go(parent())});bk.style.minHeig
 else if(st.start||peek){var pb=h("button","pbtn","👤");pb.type="button";pb.setAttribute("aria-label","Profile");pb.onclick=function(){go("photo")};L.appendChild(pb)}
 var tt=LANG()==="ru"?"Кузя трекер":"Kuzya Tracker";
 var nm={stats:"My stats",phys:"Physical",disc:"Discipline",charts:"Charts",nds:"Needs",daily:"Daily",tests:"Tests",photo:"Profile",finance:"Finance",missions:"Missions",health:"Health",home:"Home"};
-var nmv=ov?tt:tab==="act"?((ACTS.filter(function(x){return x[0]===curAct})[0]||[0,""])[1]):tab==="tst"?((st.tests.filter(function(x){return x.id===curTest})[0]||{name:""}).name):nm[tab];if(!ov&&tab==="br")nmv=BRN[curBr].n;if(!ov&&tab==="need")nmv={food:"Food",water:"Water",sleep:"Sleep",mood:"Mood"}[curNeed];$("ttl").textContent=ov?tt:(LANG()==="ru"?T(nmv):nmv);document.documentElement.lang=LANG();document.title=LANG()==="ru"?"Кузя трекер":"Kuzya Tracker"}
+var nmv=ov?tt:tab==="act"?((ACTS.filter(function(x){return x[0]===curAct})[0]||[0,""])[1]):tab==="tst"?((st.tests.filter(function(x){return x.id===curTest})[0]||{name:""}).name):nm[tab];if(!ov&&tab==="br")nmv=BRN[curBr].n;if(!ov&&tab==="need")nmv={food:"Food",water:"Water",sleep:"Sleep",mood:"Mood",rest:"Rest"}[curNeed];$("ttl").textContent=ov?tt:(LANG()==="ru"?T(nmv):nmv);document.documentElement.lang=LANG();document.title=LANG()==="ru"?"Кузя трекер":"Kuzya Tracker"}
 
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t){$("pop").textContent=t;trAll()}
@@ -329,6 +331,7 @@ g.appendChild(badge({ic:"🍽",lb:"Food",pct:nu==null?0:nu*100,col:cl(hg==null&&
 g.appendChild(badge({ic:"💧",lb:"Water",pct:Math.min(100,wt/wg*100),col:cl(wcls(wt,wg,hr)),fn:function(){curNeed="water";go("need")}}));
 g.appendChild(badge({ic:"😴",lb:"Sleep",pct:sl?Math.min(100,sl.hours/tg*100):0,col:cl(sl?ncls(sl.hours/tg,.9,.7):"none"),fn:function(){curNeed="sleep";go("need")}}));
 g.appendChild(badge({ic:"🙂",lb:"Mood",pct:mt?mt*20:0,col:cl(mt?ncls(mt/5,.6,.4):"none"),fn:function(){curNeed="mood";go("need")}}));
+var rl=restLv();g.appendChild(badge({ic:"🛋",lb:"Rest",pct:rl*100,col:cl(st.start?restCls(rl):"none"),fn:openRest}));
 A.appendChild(g);var o=btn("All needs","ghost",function(){hsub="needs";go("health")});o.style.width="100%";A.appendChild(o)}
 var curAct="morning",curTest=null;
 function actScreen(A){var k=curAct,a=ACTS.filter(function(x){return x[0]===k})[0];if(!a){go("phys");return}
@@ -422,7 +425,7 @@ var se=sl(["1","2","3","4","5"],e.energy),sm=sl(["1","2","3","4","5"],e.mood),si
 g2.appendChild(two("Energy (1–5)",se));g2.appendChild(two("Mood (1–5)",sm));g2.appendChild(two("Intensity",si));c.appendChild(g2);
 var nt=h("input");nt.type="text";nt.value=e.note||"";nt.maxLength=200;nt.style.marginTop="8px";var nd=two("Notes",nt);nd.style.marginTop="8px";c.appendChild(nd);
 var r=h("div","row");
-r.appendChild(btn("Save entry","",function(){var m={},tot=0;ACTS.forEach(function(a){var v=Math.max(0,Math.min(1440,Math.round(+mi[a[0]].value||0)));m[a[0]]=v;tot+=v});
+r.appendChild(btn("Save entry","",function(){var m=Object.assign({},(st.days[sel]&&st.days[sel].m)||{}),tot=0;ACTS.forEach(function(a){var v=Math.max(0,Math.min(1440,Math.round(+mi[a[0]].value||0)));m[a[0]]=v;tot+=v});
 var br=rk(pts()),prev=dtot(st.days[sel]);st.days[sel]={m:m,energy:se.value,mood:sm.value,intensity:si.value,note:nt.value.trim()};save();
 var ar=rk(pts());msg(ar>br?"New rank: "+RN[ar]+"!":"Saved. "+tot+" active min, +"+(tot-prev)+" XP.");render()}));
 if(st.days[sel])r.appendChild(btn("Delete entry","ghost",function(){delete st.days[sel];save();msg("Entry deleted.");render()}));
@@ -515,7 +518,7 @@ c0.appendChild(h("div","meta","Balances stay in your browser only. Log a new bal
 r0.appendChild(btn("Save currency","ghost",function(){st.fin.cur=ci.value.trim();save();msg("Currency saved.");render()}));c0.appendChild(r0);A.appendChild(c0);
 block(A,"loan","Loan — boss HP",true);block(A,"sav","Savings — treasury",false)}
 function left(k){var a=k.split("-");return Math.round((new Date(+a[0],a[1]-1,+a[2])-today0())/864e5)}
-function settle(){st.missions=st.missions||[];if(!st.skills)st.skills=[];ACTS.length=0;ACTB0.forEach(function(a){ACTS.push(a)});st.skills.forEach(function(x){ACTS.push([x.k,x.n])});if(!st.profile)st.profile={bd:"",gender:"",height:null,goalKg:80,tol:2,wake:"",bed:"",meals:{b:"",l:"",d:""},cls:"",limits:"",priv:false};if(!st.profile.meals)st.profile.meals={b:"",l:"",d:""};if(!st.weights)st.weights=[];if(!st.needs)st.needs={meals:[],water:[],sleep:[],groc:null};if(!st.home)st.home={zones:JSON.parse(JSON.stringify(DEFZ)),log:[]};if(!st.smoke)st.smoke={quit:null,cigs:null,price:null,pack:20,cravings:[],slips:[],flags:{},reasons:""};if(!st.fin)st.fin={cur:"VND",loan:{start:null,entries:[]},sav:{goal:null,entries:[]}};
+function settle(){st.missions=st.missions||[];if(!st.skills)st.skills=[];ACTS.length=0;ACTB0.forEach(function(a){ACTS.push(a)});st.skills.forEach(function(x){ACTS.push([x.k,x.n])});if(!st.profile)st.profile={bd:"",gender:"",height:null,goalKg:80,tol:2,wake:"",bed:"",meals:{b:"",l:"",d:""},cls:"",limits:"",priv:false};if(!st.profile.meals)st.profile.meals={b:"",l:"",d:""};if(!st.weights)st.weights=[];if(!st.needs)st.needs={meals:[],water:[],sleep:[],groc:null};if(!Array.isArray(st.needs.rest))st.needs.rest=[];if(!st.home)st.home={zones:JSON.parse(JSON.stringify(DEFZ)),log:[]};if(!st.smoke)st.smoke={quit:null,cigs:null,price:null,pack:20,cravings:[],slips:[],flags:{},reasons:""};if(!st.fin)st.fin={cur:"VND",loan:{start:null,entries:[]},sav:{goal:null,entries:[]}};
 var t=dk(new Date()),ch=false,fl=[],dn=[];
 st.missions.forEach(function(m){if(m.done||m.failed)return;
 if(m.act){var n=keys().filter(function(k){return k>=m.start&&k<=m.due&&mins(st.days[k],m.act)>0}).length;if(n>=m.target){m.done=t;ch=true;dn.push(m);return}}
@@ -583,6 +586,7 @@ if(wt>=wg)add("need:water",{n:"Water goal reached",s:wt+" ml",done:true});
 else if(hr>=9&&wcls(wt,wg,hr)!=="fresh")add("need:water",{n:"Drink water",s:wt+" of "+wg+" ml today",c:hr>=18?"stale":"go",t:hr>=18?"behind":"recommended",b:"+250 ml",g:true,fn:function(){addWater(250)},pr:wcls(wt,wg,hr)==="over"?-2:2});
 if(sl)add("need:sleep",{n:"Sleep logged",s:sl.hours+" h",done:true});else if(hr>=7)add("need:sleep",{n:"Log last night’s sleep",s:"Takes five seconds",c:"go",t:"recommended",b:"Open Needs",fn:openNeeds,pr:1});
 if(mt)add("need:mood",{n:"Mood logged",s:mt+" of 5",done:true});else if(hr>=12)add("need:mood",{n:"How is your mood today?",s:"One tap in Needs",c:"go",t:"recommended",b:"Open Needs",fn:openNeeds,pr:4});
+var rl=restLv(),rc=restCls(rl),rt=restToday();if(st.start){if(rc!=="fresh")add("need:rest",{n:rc==="over"?"Rest scale is red: take a break":"Rest soon",s:"Rest scale "+Math.round(rl*100)+"%"+(rc==="over"?"":", red in ~"+restRedIn()+" h")+". Norm: 1 hour a day.",c:rc==="over"?"over":"stale",t:rc==="over"?"needs rest":"recommended",b:"Open Rest",fn:openRest,pr:rc==="over"?-7:2});else if(rt>=RDAY)add("need:rest",{n:"Rested today",s:rt+" min",done:true})}
 if(N.groc&&ago(N.groc)>=8)add("need:groc",{n:"Stock up on groceries",s:ago(N.groc)+" days since the last shop",c:"stale",t:"overdue",b:"Open Needs",fn:openNeeds,pr:3});
 var we=sorted(st.weights||[]),lw=we[we.length-1];
 if(!lw)add("chk:weight",{n:"Log your weight",s:"No entries yet",c:"go",t:"weekly",b:"Open Profile",fn:function(){tab="photo";msg("");render()},pr:6});else if(ago(lw.day)>=7)add("chk:weight",{n:"Log your weight",s:ago(lw.day)+" days since the last entry",c:"go",t:"weekly",b:"Open Profile",fn:function(){tab="photo";msg("");render()},pr:6});
@@ -787,6 +791,24 @@ A.appendChild(h("h2","","Photo progress"));photo(A)}
 var hsub="needs";
 var EASY=["Eggs with vegetables and rice","Soup with meat or tofu and plenty of greens","Rice with fish or chicken and a vegetable side","Ready-made salad plus boiled eggs or canned fish","Noodle soup with extra vegetables and an egg"];
 function nd(){return st.needs}
+// ---- Rest scale (a need, not a mission). Minutes of rest fill it, it drains RDAY minutes a day.
+// Full = RMAX minutes of reserve (4 days). Red under 25%: from full, about 3 days with no rest. Norm: 1 hour a day keeps it level.
+// Entries: st.needs.rest = [{id,day,ts,k,min}]. Before the game starts nothing drains.
+var RK=[["massage","💆","Massage"],["book","📖","Fiction book"],["movie","🎬","Movie or series at home"],["games","🎮","Video games"],["friends","💬","Friends and family: meet or call"],["cinema","🍿","Cinema"],["date","❤️","Date night"],["cat","🐱","Playing with Kuzya the cat"],["lazy","🛋","Lazy evening"]];
+var RMAX=240,RDAY=60,RT0=new Date(2026,11,20).getTime(),rsel="movie";
+function rest0(){if(!st.start)return Date.now();return Math.max(RT0,new Date(+st.start.slice(0,4),+st.start.slice(5,7)-1,+st.start.slice(8)).getTime())}
+function restAt(at){var t=rest0(),v=RMAX;if(at==null)at=Date.now();if(at<t)return RMAX;
+(nd().rest||[]).filter(function(x){return x&&typeof x.ts==="number"&&x.ts<=at}).sort(function(a,b){return a.ts-b.ts}).forEach(function(x){var u=Math.max(t,x.ts);v=Math.max(0,v-RDAY*(u-t)/864e5);t=u;v=Math.min(RMAX,v+Math.max(0,+x.min||0))});
+return Math.max(0,v-RDAY*(at-t)/864e5)}
+function restLv(){return restAt()/RMAX}
+function restCls(l){return ncls(l,.5,.25)}
+function restRedIn(){var v=restAt()-RMAX*.25;return v>0?Math.floor(v/RDAY*24):0}
+function restToday(){var t=dk(new Date()),q=0;(nd().rest||[]).forEach(function(x){if(x.day===t)q+=+x.min||0});return q}
+function restKind(k){return RK.filter(function(x){return x[0]===k})[0]||null}
+function restTxt(){var l=restLv(),c=restCls(l);return Math.round(l*100)+"% · "+(c==="over"?"time to rest":"red in ~"+(restRedIn()<48?restRedIn()+" h":Math.round(restRedIn()/24)+" days"))}
+function addRest(k,min){var r=restKind(k);min=Math.round(+min);if(!r||!(min>0&&min<=1440)){msg("Enter minutes between 1 and 1440.");return}
+nd().rest.push({id:"rs"+Date.now(),day:dk(new Date()),ts:Date.now(),k:k,min:min});save();msg(r[2]+": +"+min+" min. Rest scale: "+Math.round(restLv()*100)+"%.");render()}
+function openRest(){curNeed="rest";go("need")}
 function tm(ts){return new Date(ts).toLocaleTimeString(LC(),{hour:"2-digit",minute:"2-digit"})}
 function dayKey(i){return dk(new Date(Date.now()-i*864e5))}
 function rhythm(){var P=st.profile||{};return[P.wake?+P.wake.split(":")[0]:6,P.bed?+P.bed.split(":")[0]:23]}
@@ -818,6 +840,7 @@ nb("Nutrition",nu==null?0:nu*100,nu==null?"none":ncls(nu,.7,.4),nu==null?"no dat
 nb("Water",Math.min(100,wt/wg*100),wcls(wt,wg,hr),wt+" / "+wg+" ml");
 nb("Sleep",sl?Math.min(100,sl.hours/tg*100):0,sl?ncls(sl.hours/tg,.9,.7):"none",sl?sl.hours+" h of "+tg:"not logged today");
 nb("Mood",mt?mt*20:0,mt?ncls(mt/5,.6,.4):"none",mt?mt+" / 5":"not logged today");
+var rl=restLv();nb("Rest",rl*100,st.start?restCls(rl):"none",st.start?restTxt():"starts with the game");
 A.appendChild(c);
 // food
 var fc=h("div","card");fc.appendChild(h("div","lv","Food"));
@@ -848,7 +871,16 @@ var sr=h("div","row"),si=inp("number",sl?sl.hours:"","Hours slept last night");s
 sr.appendChild(btn(sl?"Update":"Log last night","",function(){var v=parseFloat(si.value);if(isNaN(v)||v<0||v>16){msg("Enter hours between 0 and 16.");return}var t=dk(new Date());N.sleep=N.sleep.filter(function(x){return x.day!==t});N.sleep.push({day:t,hours:v});save();msg("Sleep logged.");render()}));sc.appendChild(sr);A.appendChild(sc);
 // mood
 var mc=h("div","card");mc.appendChild(h("div","lv","Mood"));var ma=avg7(function(k){var e=st.days[k];return e&&+e.mood?+e.mood:null});row2(mc,mt?"Today: "+mt+" of 5":"Not logged today",ma!=null?"7-day average: "+ma:null);
-var mr=h("div","row");[[1,"1 Low"],[2,"2"],[3,"3 OK"],[4,"4"],[5,"5 Great"]].forEach(function(x){var b=btn(x[1],mt===x[0]?"":"ghost",function(){setMood(x[0])});b.style.flex="1";mr.appendChild(b)});mc.appendChild(mr);A.appendChild(mc);var pm={all:[0,1,2,3,4],food:[1],water:[2],sleep:[3],mood:[4]}[part||"all"],kids=Array.prototype.slice.call(A.children);pm.forEach(function(i){A0.appendChild(kids[i])})}
+var mr=h("div","row");[[1,"1 Low"],[2,"2"],[3,"3 OK"],[4,"4"],[5,"5 Great"]].forEach(function(x){var b=btn(x[1],mt===x[0]?"":"ghost",function(){setMood(x[0])});b.style.flex="1";mr.appendChild(b)});mc.appendChild(mr);A.appendChild(mc);
+// rest
+var rcd=h("div","card");rcd.appendChild(h("div","lv","Rest"));rcd.appendChild(nbar(rl*100,st.start?restCls(rl):"none"));row2(rcd,st.start?restTxt():"The scale starts draining when the game starts.","Today: "+restToday()+" of "+RDAY+" min");
+rcd.appendChild(h("div","meta","Not a mission: a scale. Rest fills it, time drains it. One hour of rest a day keeps it level; about 3 days without rest and it turns red."));
+var rgr=h("div","row");rgr.style.flexWrap="wrap";RK.forEach(function(x){var b=btn(x[1]+" "+x[2],rsel===x[0]?"":"ghost",function(){rsel=x[0];render()});b.style.margin="4px 4px 0 0";b.style.minHeight="36px";b.style.fontSize=".85rem";b.setAttribute("aria-pressed",rsel===x[0]?"true":"false");rgr.appendChild(b)});rcd.appendChild(rgr);
+var rbt=h("div","row");rbt.style.marginTop="8px";[[30,"+30 min"],[60,"+1 h"],[120,"+2 h"]].forEach(function(x){var b=btn(x[1],x[0]===60?"":"ghost",function(){addRest(rsel,x[0])});b.style.flex="1";rbt.appendChild(b)});rcd.appendChild(rbt);
+var rrow=h("div","row"),rmi=inp("number","","Minutes");rmi.min="1";rmi.max="1440";rmi.placeholder="Minutes";rrow.appendChild(rmi);rrow.appendChild(btn("Add","ghost",function(){addRest(rsel,rmi.value)}));rcd.appendChild(rrow);
+var rlog=(N.rest||[]).slice().sort(function(a,b){return b.ts-a.ts}).slice(0,5);rlog.forEach(function(x){var r=restKind(x.k)||["","•",x.k],d=h("div","log"),L=h("div");L.appendChild(h("span","",r[1]+" "+r[2]+" · "+x.min+" min"));L.appendChild(h("div","meta",fd(x.day)+" "+tm(x.ts)));d.appendChild(L);rcd.appendChild(d)});
+if(rlog.length){var rub=btn("Undo last","ghost",function(){var id=rlog[0].id;N.rest=N.rest.filter(function(x){return x.id!==id});save();msg("Removed.");render()});rub.style.marginTop="8px";rcd.appendChild(rub)}
+A.appendChild(rcd);var pm={all:[0,1,2,3,4,5],food:[1],water:[2],sleep:[3],mood:[4],rest:[5]}[part||"all"],kids=Array.prototype.slice.call(A.children);pm.forEach(function(i){A0.appendChild(kids[i])})}
 function healthTab(A){var r=h("div","row");[["needs","Needs"],["smoke","Smoke-free"]].forEach(function(x){var b=btn(x[1],hsub===x[0]?"":"ghost",function(){hsub=x[0];msg("");render()});b.style.flex="1";r.appendChild(b)});r.style.marginTop="0";A.appendChild(r);(hsub==="needs"?needsTab:smokeTab)(A)}
 var DEFZ=[{id:"kitchen",name:"Kitchen and dishes",d:.7},{id:"floor",name:"Floor and dust",d:.25},{id:"bath",name:"Bathroom",d:.2},{id:"clutter",name:"Clutter on surfaces",d:.4},{id:"laundry",name:"Laundry pile",d:.35},{id:"fridge",name:"Fridge: fresh food, nothing expired",d:.3},{id:"air",name:"Air and smell",d:.3}];
 function hz(){return st.home.zones}
@@ -980,17 +1012,19 @@ function kzS(){if(!isO(st.kz))st.kz={};if(!isO(st.kz.done))st.kz.done={};return 
 function kzLow(x){return String(x==null?"":x).trim().toLowerCase()}
 function kzAct(x){x=kzLow(x);var a=ACTS.filter(function(y){return kzLow(y[0])===x||kzLow(y[1])===x||kzLow(RU[y[1]])===x})[0];return a?a[0]:null}
 function kzTest(x){x=kzLow(x);return st.tests.filter(function(t){return kzLow(t.id)===x||kzLow(t.name)===x||kzLow(RU[t.name])===x})[0]||null}
+function kzRest(x){x=kzLow(x);var r=RK.filter(function(y){return kzLow(y[0])===x||kzLow(y[2])===x||kzLow(RU[y[2]])===x})[0];return r?r[0]:null}
 function kzDay(e){return /^\d{4}-\d{2}-\d{2}$/.test(e.day||"")?e.day:dk(new Date(typeof e.ts==="number"?e.ts:Date.now()))}
 function kzTs(e,d){if(typeof e.ts==="number")return e.ts;var a=d.split("-"),n=new Date();if(d===dk(n))return n.getTime();return new Date(+a[0],a[1]-1,+a[2],12).getTime()}
 function kzIns(a,x){var i=a.length;while(i>0&&typeof a[i-1].ts==="number"&&a[i-1].ts>x.ts)i--;a.splice(i,0,x)}
 function kzDE(d){var e=st.days[d]||{m:{},energy:"",mood:"",intensity:"",note:""};if(!e.m)e.m={};st.days[d]=e;return e}
 var KZP={results:function(){return st.results},weights:function(){return st.weights},water:function(){return nd().water},meals:function(){return nd().meals},
-cravings:function(){return st.smoke.cravings},slips:function(){return st.smoke.slips},home:function(){return st.home.log}};
+cravings:function(){return st.smoke.cravings},rest:function(){return nd().rest},slips:function(){return st.smoke.slips},home:function(){return st.home.log}};
 function kzPush(k,x){var a=KZP[k]();if(typeof x.ts==="number")kzIns(a,x);else a.push(x);return{t:"rm",k:k,id:x.id}}
+// rest {k: massage|book|movie|games|friends|cinema|date|cat|lazy (or its EN/RU name), min} adds minutes to the Rest scale; act with one of these names is taken as rest too.
 // returns undo info, or null when the entry can't be applied
 function kzDo(e){var d=kzDay(e),ts=kzTs(e,d),id="kz"+e.id,N=nd(),v,p,de;
 switch(e.t){
-case "act":p=kzAct(e.a);v=Math.round(+e.min);if(!p||!(v>0&&v<=1440))return null;de=kzDE(d);de.m[p]=(+de.m[p]||0)+v;return{t:"act",day:d,a:p,min:v};
+case "act":p=kzAct(e.a);v=Math.round(+e.min);if(!p&&kzRest(e.a))return kzDo({id:e.id,t:"rest",k:e.a,min:e.min,day:e.day,ts:e.ts});if(!p||!(v>0&&v<=1440))return null;de=kzDE(d);de.m[p]=(+de.m[p]||0)+v;return{t:"act",day:d,a:p,min:v};
 case "test":p=kzTest(e.test);v=+e.v;if(!p||!isFinite(v)||v<0)return null;return kzPush("results",{id:id,testId:p.id,value:v,day:d});
 case "weight":v=+e.kg;if(!(v>20&&v<400))return null;return kzPush("weights",{id:id,day:d,amount:v,waist:+e.waist||null,chest:+e.chest||null});
 case "water":v=Math.round(+e.ml);if(!(v>0&&v<=5000))return null;return kzPush("water",{id:id,day:d,ts:ts,ml:v});
@@ -999,6 +1033,7 @@ return kzPush("meals",{id:id,day:d,ts:ts,slot:sl,type:ty,q:ty==="skipped"?null:[
 case "sleep":v=+e.h;if(!(v>=0&&v<=16))return null;p=N.sleep.filter(function(x){return x.day===d})[0];N.sleep=N.sleep.filter(function(x){return x.day!==d});N.sleep.push({day:d,hours:v});return{t:"sleep",day:d,prev:p?p.hours:null};
 case "mood":case "energy":v=Math.round(+e.v);if(!(v>=1&&v<=5))return null;de=kzDE(d);p=de[e.t]||"";de[e.t]=String(v);return{t:"fld",day:d,f:e.t,prev:p};
 case "note":v=String(e.text||"").trim().slice(0,300);if(!v)return null;de=kzDE(d);p=de.note||"";de.note=p?p+"; "+v:v;return{t:"fld",day:d,f:"note",prev:p};
+case "rest":p=kzRest(e.k);v=Math.round(+e.min);if(!p||!(v>0&&v<=1440))return null;return kzPush("rest",{id:id,day:d,ts:ts,k:p,min:v});
 case "craving":return kzPush("cravings",{id:id,ts:ts});
 case "slip":return kzPush("slips",{id:id,day:d});
 case "groc":p=N.groc||null;N.groc=d;return{t:"groc",prev:p};
