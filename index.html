@@ -152,6 +152,7 @@ var instEv=null;
 function instBtn(A){if(!instEv)return;var b=btn("📲 Install app","",function(){var e=instEv;instEv=null;try{e.prompt();e.userChoice.then(function(){render()},function(){render()})}catch(x){render()}});b.style.width="100%";b.style.marginTop="8px";A.appendChild(b)}
 try{window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();instEv=e;render()});window.addEventListener("appinstalled",function(){instEv=null;msg("App installed.");render()})}catch(e){}
 Object.assign(RU,{"Sync with Google Drive":"Синхронизация через Google Диск","Keeps your phone and computer in step. Data is kept in the “Путь воина” folder on your Google Drive; the app sees no other files.":"Держит данные телефона и компьютера одинаковыми. Они хранятся в папке «Путь воина» на твоём Google Диске; другие файлы приложение не видит.","Paste the Client ID from Google Cloud.":"Вставь Client ID из Google Cloud.","Sync is off on this device.":"На этом устройстве синхронизация выключена.","Sign in with Google":"Войти через Google","Sync now":"Синхронизировать","Turn off sync":"Выключить синхронизацию","Sync turned off.":"Синхронизация выключена.","Not synced yet":"Ещё не синхронизировано","Last sync: ":"Последняя синхронизация: ","Syncing…":"Синхронизация…","Synced.":"Синхронизировано.","Sign-in was cancelled.":"Вход отменён.","Sign-in expired. Tap Sync now.":"Вход истёк. Нажми «Синхронизировать».","No internet or Google Drive is unavailable. Will try again later.":"Нет интернета или Google Диск недоступен. Попробую позже.","☁ Tap to sync":"☁ Нажми, чтобы синхронизировать"});
+Object.assign(RU,{"First day by the hour":"Первые сутки по часам","Days 2–14":"Дни 2–14","Months 1–12":"Месяцы 1–12","A full year without cigarettes. All stages passed!":"Целый год без сигарет. Все этапы пройдены!","No date yet? Pick a day or tap I quit today.":"Даты пока нет? Выбери день или нажми «Я бросаю сегодня».","cigarettes not smoked: ":"не выкурено сигарет: ","Body recovery": "Восстановление организма", "Smoke-free for ": "Без курения уже ", "stages passed: ": "этапов пройдено: ", "Normal now: ": "Сейчас нормально: ", "Next in ": "Через ", "in ": "через ", "A full year without cigarettes. All stages passed!": "Все этапы пройдены. Организм восстановился настолько, насколько это может измерить наука.", "A slip is not the end. Your total days and best streak stay. Recovery stages and their points start over. Start again now.": "Срыв — не конец. Общее число дней и лучшая серия сохраняются. Этапы восстановления и их очки начинаются заново. Начни снова прямо сейчас.", "20 minutes": "20 минут", "12 hours": "12 часов", "Nine months": "Девять месяцев", "Five years": "Пять лет", "Ten years": "Десять лет", "Fifteen years": "Пятнадцать лет", "Pulse and blood pressure go down.": "Пульс и давление снижаются.", "Carbon monoxide in the blood is back to normal. Blood carries oxygen properly again.": "Угарный газ в крови вернулся к норме. Кровь снова нормально несёт кислород.", "Nicotine level is falling. Cravings come in waves, each passes in a few minutes.": "Никотин в крови падает. Тяга приходит волнами, каждая проходит за несколько минут.", "Nicotine has left the body. Taste and smell start to come back. Withdrawal peaks around now, then it gets easier.": "Никотин вышел из организма. Начинают возвращаться вкус и запах. Примерно сейчас пик ломки, дальше легче.", "The hardest week is behind you. Sleep and mood start to settle.": "Самая трудная неделя позади. Сон и настроение начинают выравниваться.", "Circulation improves. Walking and stairs get easier.": "Улучшается кровообращение. Легче ходить и подниматься по лестнице.", "Most withdrawal symptoms are over. After 4 weeks you are 5 times more likely to stay smoke-free.": "Большинство симптомов ломки позади. После 4 недель шанс не закурить снова в 5 раз выше.", "Lungs work better. Cravings are rare and mild.": "Лёгкие работают лучше. Тяга редкая и слабая.", "Less coughing and shortness of breath. Lungs clean themselves again, fewer colds.": "Меньше кашля и одышки. Лёгкие снова очищаются сами, реже простуды.", "The added risk of heart disease is half that of a smoker.": "Дополнительный риск болезней сердца вдвое ниже, чем у курящего.", "Stroke risk falls to that of a non-smoker. Risk of mouth and throat cancer is halved.": "Риск инсульта снижается до уровня некурящего. Риск рака рта и горла вдвое ниже.", "Risk of dying from lung cancer is about half that of a smoker.": "Риск умереть от рака лёгких примерно вдвое ниже, чем у курящего.", "Heart disease risk is the same as for someone who never smoked.": "Риск болезней сердца как у человека, который никогда не курил.", "Cravings come in waves from the first hours. Each wave passes in a few minutes.": "Тяга приходит волнами с первых часов. Каждая волна проходит за несколько минут.", "Withdrawal is building: irritability, anxiety, poor sleep and dizziness are normal. Day 3 is usually the peak.": "Ломка нарастает: раздражительность, тревога, плохой сон и головокружение — это нормально. Обычно пик на 3-й день.", "Past the peak. Still tough, but each day is a little easier. Do not swap cigarettes for snacks.": "Пик позади. Ещё тяжело, но каждый день чуть легче. Не заменяй сигареты перекусами.", "Sleep and mood are settling. A cough may come as the lungs clean up: that is a good sign.": "Сон и настроение выравниваются. Может появиться кашель — лёгкие очищаются, это хороший знак.", "Most symptoms fade over 3–4 weeks. Cravings get rarer but can be sudden: keep the toolbox close.": "Большинство симптомов уходит за 3–4 недели. Тяга реже, но может накатить внезапно: держи набор против тяги под рукой.", "Occasional cravings can return even months later. They pass in minutes.": "Редкая тяга может вернуться и через месяцы. Она проходит за минуты."});
 var RUKEYS=Object.keys(RU).sort(function(a,b){return b.length-a.length}),RURE=null;
 function esc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 (function(){var parts=RUKEYS.map(function(k){var p=esc(k);if(/^[A-Za-z0-9]/.test(k))p="(?<![A-Za-z0-9])"+p;if(/[A-Za-z0-9]$/.test(k))p=p+"(?![A-Za-z])";return p});RURE=new RegExp(parts.join("|"),"g")})();
@@ -538,11 +539,7 @@ if(D.open.length>3||D.done.length){var mb=btn("Open quest log ("+D.open.length+"
 if(!D.open.length)c.appendChild(h("p","empty","Everything is on track today. Nice work."));
 A.appendChild(c)}
 var smTip=null;
-var TIPS=["Move: do ten push-ups, take a short run or ride a bike.","Drink a glass of water, take a shower or sweat it out.","Put on loud music and play your favorite song.","Chew gum or sip a bitter herbal tea.","A craving is not hunger. Do not swap cigarettes for snacks.","Wait ten minutes. The wave passes.","Skip alcohol for the first weeks. It weakens willpower.","Open your reasons below and read them.","Message someone, or read the diary of a person a few weeks ahead of you."];
-var ACH=[{id:"p1",n:"Reasons written",d:"Write why you quit",p:30,k:"reasons"},{id:"p2",n:"Quit day chosen",d:"Pick your date",p:20,k:"quitset"},{id:"p3",n:"Told someone",d:"Tell a person or join a support group",p:30,k:"flag",f:"told"},{id:"p4",n:"House cleared",d:"No cigarettes, lighters or ashtrays at home",p:40,k:"flag",f:"cleared"},
-{id:"t1",n:"First day",d:"1 smoke-free day",p:40,k:"best",v:1},{id:"t3",n:"Toughest days passed",d:"3 smoke-free days",p:80,k:"best",v:3},{id:"t7",n:"First week",d:"7 smoke-free days",p:150,k:"best",v:7},{id:"t14",n:"Two weeks",d:"14 smoke-free days",p:250,k:"best",v:14},{id:"t30",n:"One month",d:"30 smoke-free days",p:500,k:"best",v:30},{id:"t90",n:"Craving fades",d:"90 smoke-free days",p:1000,k:"best",v:90},{id:"t365",n:"One year",d:"365 smoke-free days",p:3000,k:"best",v:365},
-{id:"c1",n:"First craving beaten",d:"Log a craving and hold on",p:20,k:"crav",v:1},{id:"c10",n:"10 cravings beaten",d:"",p:60,k:"crav",v:10},{id:"c50",n:"50 cravings beaten",d:"",p:200,k:"crav",v:50},
-{id:"s5",n:"Sweat it out",d:"Exercise on 5 smoke-free days",p:100,k:"sport",v:5},{id:"al",n:"Clear head",d:"First week without alcohol",p:80,k:"flag",f:"alcohol"},{id:"cb",n:"Comeback",d:"Reach 3 days again after a slip",p:120,k:"back"}];
+var TIPS=["Move: do ten push-ups, take a short run or ride a bike.","Drink a glass of water, take a shower or sweat it out.","Put on loud music and play your favorite song.","Chew gum or sip a bitter herbal tea.","A craving is not hunger. Do not swap cigarettes for snacks.","Wait ten minutes. The wave passes.","Open your reasons below and read them.","Message someone, or read the diary of a person a few weeks ahead of you."];
 function dd(k){var a=k.split("-");return new Date(+a[0],a[1]-1,+a[2])}
 function smk(){var S=st.smoke,t=dk(new Date()),o={set:!!S.quit,future:false,days:0,best:0,total:0,left:0,hours:0};
 if(!S.quit)return o;if(S.quit>t){o.future=true;o.left=left(S.quit);return o}
@@ -550,8 +547,93 @@ var sl=S.slips.map(function(x){return x.day}).filter(function(d,i,a){return d>=S
 o.days=ago(pt[pt.length-1]);if(!sl.length)o.hours=Math.floor((Date.now()-dd(S.quit))/36e5);
 pt.forEach(function(p,i){var len=ago(p)-(i+1<pt.length?ago(pt[i+1]):0);if(len>o.best)o.best=len});
 o.total=Math.max(0,ago(S.quit)-sl.length);return o}
+function sts(x){return typeof x.ts==="number"?x.ts:(/^x\d+$/.test(x.id||"")?+x.id.slice(1):dd(x.day).getTime())}
+function sstart(){var S=st.smoke;if(!S||!S.quit||S.quit>dk(new Date()))return null;
+var sl=S.slips.filter(function(x){return x.day>=S.quit});if(sl.length){return Math.max.apply(null,sl.map(sts))}
+return S.quitTs&&dk(new Date(S.quitTs))===S.quit?S.quitTs:dd(S.quit).getTime()}
+function shrs(){var t=sstart();return t==null?0:Math.max(0,(Date.now()-t)/36e5)}
+function dur(hr){var ru=LANG()==="ru",m=Math.max(1,Math.round(hr*60));
+if(m<60)return m+(ru?" мин":" min");if(m<48*60){var hh=Math.floor(m/60),mm=m%60;return hh+(ru?" ч":" h")+(mm?" "+mm+(ru?" мин":" min"):"")}
+var d=Math.floor(m/1440);if(d<60)return d+(ru?" дн.":" days");if(d<730)return Math.floor(d/30.4)+(ru?" мес.":" months");return Math.floor(d/365)+(ru?" лет":" years")}
+var CAL=[
+["Угарного газа в крови становится меньше, ткани получают больше кислорода.","Чаще подъём и гордость. Тяга пока слабая, от неё легко отвлечься.","Бывают головокружение, слабость, тревожность, хуже аппетит, трудно уснуть."],
+["Лёгкие выделяют меньше слизи, реснички в бронхах работают активнее. Появляется первый «никотиновый голод».","Подъём ещё держится, но приходят раздражительность и нервозность. Сонливость сменяется приливами энергии.","Аппетит слабее или тянет на острое. Кашель и одышка могут усилиться, бывают боли в животе, зуд кожи, чуткий сон."],
+["Начинают восстанавливаться бронхи. Меняется работа желудка и поджелудочной, к сердцу и мозгу притекает больше крови. Физическая тяга к никотину слабеет.","Нервозность растёт: трудно найти себе место и отвлечься, так проявляется синдром отмены. Сон прерывистый и тревожный.","Аппетит резко растёт, тянет на сладкое. Изжога, отрыжка, головокружение при наклонах, шум в ушах, шелушение кожи."],
+["Кровоток в мозге приближается к норме, лёгкие продолжают восстанавливаться. Кишечник работает медленнее.","Злости меньше, но настроение скачет от подъёма до уныния. Сон поверхностный.","Возможны скачки давления и шум в ушах, запоры, кашель и ком в горле. У многих отекают лицо и пальцы."],
+["Заживают микротравмы языка, сосуды привыкают обходиться без никотина, очищаются дальние отделы лёгких.","Один из самых трудных дней: подъём уходит, появляются мысли «одну можно». Риск срыва высокий.","Вкус еды становится ярче. Ком в горле, при кашле отходит густая тёмная слизь."],
+["Лёгкие активнее выводят слизь из нижних отделов, желудок и поджелудочная приходят в норму. Впервые вырастают клетки крови без никотина.","Синдром отмены возвращается: раздражительность, плаксивость, плохой сон, желание найти сигарету.","Потливость, дрожь в руках, тошнота после жирного, горечь во рту, жажда, слабее аппетит."],
+["Физическая зависимость от никотина в основном позади. Дольше всего будут восстанавливаться сосуды, лёгкие и нервная система.","Чувство пустоты: становится видно, что курение было ритуалом. Хорошо убрать всё, что о нём напоминает.","Кашель со слизью и ком в горле ещё бывают. Аппетит повышен, от жирного изжога, кожа сухая."],
+["Оживают вкусовые и обонятельные рецепторы, лёгкие продолжают восстанавливаться, тонус сосудов мозга ещё неровный.","Легче: меньше раздражения и злости. Но бывают тоска, растерянность, перепады настроения, плохой сон.","Еда вкуснее, аппетит выше, многие замечают прибавку веса. Бывают головокружение и пониженное давление."],
+["Слизистая желудка и ферменты приходят в норму, улучшается кроветворение.","Не хватает привычного ритуала, трудно рядом с курящими. Срывы чаще случаются из-за внешних поводов.","Запах дыма начинает раздражать. Бывают боли в животе, изжога, неустойчивый стул. Иммунитет перестраивается, может «выскочить» простуда или герпес."],
+["Лёгкие и сосуды перестраиваются, очищение лёгких продлится до полугода. Начинает восстанавливаться иммунитет.","Тяжёлых мыслей об отказе меньше, но рядом с курящими трудно. Сейчас особенно помогает поддержка.","Кашель продолжается, после горячего питья он мягче, отходят комочки слизи. Если кашель беспокоит, покажись врачу и сделай флюорографию."],
+["Нормализуется тонус мелких сосудов, перестраиваются гормоны и обмен веществ. Вес у кого-то растёт, у кого-то падает.","Повышенная возбудимость. Тяга может маскироваться под «просто проверить вкус».","Головокружение, дрожь пальцев, внутреннее напряжение, головная боль. Аппетит выше, особенно вечером."],
+["Ткани, в том числе кожа, лучше питаются. Стихает хроническое воспаление в лёгких и кишечнике, обновляются клетки крови.","Похоже на вчерашний день. Поддержка близких всё ещё важна.","Улучшается цвет лица, кашель легче, кишечник почти в норме."],
+["Активно обновляется кожа, тонус сосудов ещё неустойчив.","Хочется скорее дойти до двух недель. Тяга теперь скорее из любопытства.","Слабость, тяжесть в затылке, скачки давления: нервная система ещё восстанавливается."],
+["Заживает слизистая бронхов, восстанавливается внутренний слой сосудов, обновляется часть клеток крови.","Переломный день: легко решить, что «одна не навредит». Не верь этой мысли.","Кашель начинает стихать (у курильщиков со стажем 20+ лет дольше), цвет лица лучше. Возможны вялость и сонливость."],
+["Обновлён эпителий, заложена основа восстановления клеток.","Одни радуются свободе, другие ещё борются с желанием закурить.","Большинство симптомов отмены проходят за 3–4 недели."],
+["Кожа обновилась, желтизна уходит. Большая часть внутреннего слоя сосудов уже новая, лёгкие ещё восстанавливаются.","Тяги к сигарете почти нет, но тянет к привычным ритуалам.","Ещё бывают кашель, сухость в горле, одышка при нагрузке."],
+["Тонус сосудов приходит в норму, растёт объём лёгких.","Критический период: физическая тяга ушла, психологическая слабеет. Многие срываются именно сейчас.","Головокружения и головные боли почти прошли, сон налаживается."],
+["Кожа обновлена, шелушение и зуд прошли, пищеварение в норме.","Меньше хочется «заедать» стресс.","Вес стабилизируется."],
+["Начинает восстанавливаться печень, мокроты меньше и она светлее.","Желание закурить иногда ещё возникает.","Можно плавание и велосипед, бег и силовые лучше чуть позже."],
+["Кровь полностью обновилась без никотина, растёт объём лёгких.","Реже хочется есть вместо курения.","Легче дышать, вес стабилен."],
+["Восстанавливаются рецепторы вкуса и обоняния.","","Запахи и вкусы различаются тоньше."],
+["Кашель и мокрота у большинства почти ушли.","","При хронических болезнях лёгких заметно лучше, если следовать советам врача."],
+["","Снова критический период: трудности забылись, а привычки остались. Остерегайся «закурить на автомате».",""],
+["","Могут сниться сны о курении, это нормально.","Легче петь и управлять голосом."],
+["Лёгкие готовы к бегу и силовым нагрузкам, начинай постепенно.","Тянет не к никотину, а к компании и привычным перекурам.",""],
+["Добавочный риск болезней сердца вдвое ниже, чем у курящего (ВОЗ).","Год позади! Тяга теперь в основном психологическая, за привычками стоит следить.",""]];
+var HRS=[
+["Через 20 минут снижаются пульс и давление, сосуды начинают расслабляться.","Решимость и гордость: решение принято.","Пока спокойно. Может тянуть по привычке: после еды, с кофе, на перерыве."],
+["Никотина в крови уже вдвое меньше: он выводится примерно наполовину каждые 2 часа.","Приходит первая настоящая тяга и мысль «всего одну».","Лёгкое беспокойство, руки ищут, чем заняться."],
+["Угарного газа в крови становится меньше, кислорода больше.","Тяга приходит волнами по 3–5 минут и уходит сама.","Трудно сосредоточиться, хочется отвлечься."],
+["Никотина осталось около четверти. Начинается синдром отмены: обычно он появляется через 4–24 часа.","Раздражительность, суета, мысли крутятся вокруг сигареты.","Беспокойство, трудно усидеть на месте."],
+["Угарного газа примерно вдвое меньше, кровь лучше переносит кислород.","Тревожность, ощущение, что чего-то не хватает.","От непривычного количества кислорода может слегка кружиться голова."],
+["Никотина в крови около восьмой части от исходного.","Скука и пустота в те моменты, когда обычно был перекур.","Сухость во рту, хочется пить."],
+["Сосуды расслабляются, кровообращение в руках и ногах улучшается.","Желание «наградить себя» сигаретой.","Руки и ноги могут стать теплее."],
+["Уровень кислорода в крови почти в норме.","Тяга сильнее в привычных ситуациях: кофе, стресс, компания.","Усталость, вялость."],
+["Без никотина мозг получает меньше привычного дофамина, ему нужно перестроиться.","Настроение может падать, всё кажется скучным.","Апатия, хочется прилечь."],
+["Сахар в крови ниже, чем при курении: никотин больше его не подстёгивает.","Голод легко спутать с тягой.","Чувство голода, иногда покалывание в руках и ногах."],
+["Реснички в бронхах понемногу начинают оживать.","Мысль «ничего не случится от одной» звучит убедительно. Не верь ей.","Может появиться першение в горле."],
+["Угарный газ в крови вернулся к норме, никотина около 2% от исходного.","Полдня позади, есть чем гордиться.","Тяга и беспокойство волнами."],
+["Сердцу легче: кровь несёт больше кислорода.","Раздражение по мелочам.","Внутреннее напряжение."],
+["Нервная система требует привычной дозы, «никотиновый голод» растёт.","Хочется сорваться на близких; лучше предупредить их.","Возможна головная боль."],
+["Никотина в крови почти не осталось, меньше 1%.","Тревога: «а вдруг не выдержу».","Трудно сосредоточиться на работе или разговоре."],
+["Без никотина меняется работа желудка.","Тянет заесть тягу сладким.","Возможны изжога или тяжесть в животе."],
+["Продукт распада никотина, котинин, ещё в крови: он выводится около 3 суток.","Тяга реже, но сильнее.","Беспокойство, хочется двигаться."],
+["Организм продолжает очищаться, давление и пульс ровнее, чем при курении.","Вечером и перед сном тяга обычно сильнее.","Может быть трудно уснуть."],
+["Без никотина сон перестраивается, бывают яркие сны.","Сны о курении нормальны и ничего не значат.","Сон чуткий, бывают пробуждения."],
+["Пока ты отдыхаешь, кровь продолжает очищаться от угарного газа и никотина.","Утром важно не закурить «на автомате».","Возможна разбитость после сна."],
+["Лёгкие начинают выводить накопившуюся слизь.","Гордость: почти сутки без сигарет.","Может появиться кашель, особенно утром."],
+["Риск сердечного приступа начинает снижаться уже в первые сутки.","Первая утренняя сигарета была самой привычной: сейчас пройти это время важнее всего.","Тяга после пробуждения."],
+["Кислород в крови в норме, ткани получают его больше, чем вчера.","Раздражительность и тревога: в первые сутки это нормально.","Слабость, бывает головокружение."],
+["Первые сутки без сигарет! Никотина в крови практически нет.","Гордость и усталость одновременно; дальше ломка будет нарастать до 3-го дня, к этому стоит быть готовым.","Тревога, раздражительность, плохое настроение — так организм перестраивается."]];
+var TL=[];
+function plr(n,a,b,c){var m=n%10,t=n%100;return n+" "+(m===1&&t!==11?a:(m>=2&&m<=4&&(t<12||t>14)?b:c))}
+(function(){var k;for(k=1;k<=24;k++)TL.push({id:"h"+k,nru:plr(k,"час","часа","часов"),nen:k+(k===1?" hour":" hours"),cru:k+"-й час",cen:"Hour "+k,at:k,r:HRS[k-1],p:5});
+for(k=2;k<=14;k++)TL.push({id:"d"+k,nru:plr(k,"день","дня","дней"),nen:k+" days",cru:"День "+k,cen:"Day "+k,at:24*k,r:CAL[k-1],p:10*k});
+for(k=1;k<=12;k++)TL.push({id:"mo"+k,nru:k===12?"Год":plr(k,"месяц","месяца","месяцев"),nen:k===12?"One year":k+(k===1?" month":" months"),cru:k===12?"Год":"Месяц "+k,cen:k===12?"Year":"Month "+k,at:Math.round(k*30.44*24),r:CAL[13+k],p:k===12?2000:100*k})})();
+function tlName(t){return LANG()==="ru"?t.nru:t.nen}
+var ACH=TL.map(function(t){return{id:t.id,get n(){return tlName(t)},d:t.r[0]||t.r[1],p:t.p,k:"stg",v:t.at}});
+var calOff=0;
+function calCur(hr){for(var i=0;i<TL.length;i++)if(hr<TL[i].at)return i;return null}
+function calName(i){return LANG()==="ru"?TL[i].cru:TL[i].cen}
+function calBox(c,hr){var cur=calCur(hr);if(cur==null){calOff=0;return}
+var v=Math.max(0,Math.min(TL.length-1,cur+calOff)),ru=LANG()==="ru",row=h("div","top");row.style.marginTop="10px";
+var pb=btn("‹","ghost",function(){calOff--;render()}),nb=btn("›","ghost",function(){calOff++;render()});pb.disabled=v===0;nb.disabled=v===TL.length-1;
+[pb,nb].forEach(function(b){b.style.minHeight="36px";b.style.minWidth="44px"});
+var t=h("span","lv",calName(v)+(v===cur?(ru?" · сейчас":" · now"):""));row.appendChild(pb);row.appendChild(t);row.appendChild(nb);c.appendChild(row);
+[[ru?"Что происходит в организме":"What happens in the body",0],[ru?"Эмоции, мысли":"Emotions, thoughts",1],[ru?"Самочувствие":"How you feel",2]].forEach(function(x){var s=TL[v].r[x[1]];if(!s)return;var p=h("div","meta");var b=h("b","",x[0]+": ");p.appendChild(b);p.appendChild(document.createTextNode(s));c.appendChild(p)});
+if(v!==cur){var bk=btn(ru?"К текущему моменту":"Back to now","ghost",function(){calOff=0;render()});bk.style.marginTop="6px";c.appendChild(bk)}}
+function recCard(A){var hr=shrs(),st2=ACH.filter(function(a){return a.k==="stg"}),done=st2.filter(function(a){return hr>=a.v}),nx=st2.filter(function(a){return hr<a.v})[0],c=h("div","card");
+c.appendChild(h("div","lv","Body recovery"));
+if(st.profile&&st.profile.priv){c.appendChild(h("div","meta","•••"));A.appendChild(c);return}
+c.appendChild(h("div","meta","Smoke-free for "+dur(hr)+" · stages passed: "+done.length+" of "+st2.length));
+calBox(c,hr);
+if(nx){var pv=done.length?done[done.length-1].v:0;c.appendChild(bar((hr-pv)/(nx.v-pv)*100));c.appendChild(h("div","meta","Next in "+dur(nx.v-hr)+": "+nx.n+". "+nx.d))}
+else c.appendChild(h("div","meta","A full year without cigarettes. All stages passed!"));
+A.appendChild(c)}
 function aprog(a,o){var S=st.smoke;
-if(a.k==="best")return[o.best,a.v];if(a.k==="crav")return[S.cravings.length,a.v];
+if(a.k==="stg")return[shrs(),a.v];if(a.k==="best")return[o.best,a.v];if(a.k==="crav")return[S.cravings.length,a.v];
 if(a.k==="sport"){var n=0;if(o.set&&!o.future)keys().forEach(function(k){if(k>=S.quit&&ACTS.some(function(x){return x[0]!=="rec"&&mins(st.days[k],x[0])>0}))n++});return[n,a.v]}
 if(a.k==="back")return[S.slips.length?Math.min(o.days,3):0,3];
 if(a.k==="quitset")return[S.quit?1:0,1];if(a.k==="reasons")return[S.reasons&&S.reasons.trim()?1:0,1];
@@ -561,34 +643,36 @@ function smokeTab(A){
 var S=st.smoke,o=smk(),c=h("div","card"),tp0=smTip;smTip=null;
 if(tp0){var tc=h("div","card");tc.appendChild(h("div","lv",tp0.t));if(tp0.r)tc.appendChild(h("div","meta","Your reasons: "+tp0.r));A.appendChild(tc)}
 c.appendChild(h("div","lv","Smoke-free"));
-if(!o.set){c.appendChild(h("div","meta","No date yet? Prepare below: reasons, support, a clean home. Each one is an achievement."));
+if(!o.set){c.appendChild(h("div","meta","No date yet? Pick a day or tap I quit today."));
 var r=h("div","row"),di=h("input");di.type="date";di.value=dk(new Date(Date.now()+864e5));di.setAttribute("aria-label","Quit day");r.appendChild(di);
 r.appendChild(btn("Set quit day","",function(){if(!di.value)return;S.quit=di.value;save();msg("Quit day set.");render()}));
-r.appendChild(btn("I quit today","ghost",function(){S.quit=dk(new Date());save();msg("Day one starts now.");render()}));c.appendChild(r)}
+r.appendChild(btn("I quit today","ghost",function(){S.quit=dk(new Date());S.quitTs=Date.now();save();msg("Day one starts now.");render()}));c.appendChild(r)}
 else if(o.future){c.appendChild(h("div","big",String(o.left)));c.appendChild(h("div","meta","days until your quit day, "+fd(S.quit)+". Use them to prepare."))}
 else{c.appendChild(h("div","big",st.profile&&st.profile.priv?"•••":o.days+(o.days===1?" day":" days")));
-c.appendChild(h("div","meta",!S.slips.length&&o.days<3?o.hours+" hours smoke-free":"current streak"));
+c.appendChild(h("div","meta",shrs()<72?Math.floor(shrs())+" hours smoke-free":"current streak"));
 row2(c,"total smoke-free days: "+o.total,"best streak: "+o.best+" days");
 if(S.cigs){var av=Math.round(o.total*S.cigs),mo=S.price?Math.round(av/(S.pack||20)*S.price*100)/100:null;row2(c,"cigarettes not smoked: "+av,mo!=null?"saved: "+money(mo):null)}
 var br=h("div","row");
 br.appendChild(btn("Craving — I’m holding on","",function(){S.cravings.push({id:"c"+Date.now(),ts:Date.now()});save();smTip={t:TIPS[Math.floor(Math.random()*TIPS.length)],r:S.reasons};msg("Craving logged. Beaten so far: "+S.cravings.length+".");render()}));
-var sb=btn("I smoked","ghost",function(){if(!sb.dataset.s){sb.dataset.s=1;sb.textContent="Log a slip?";return}S.slips.push({id:"x"+Date.now(),day:dk(new Date())});save();smTip={t:"A slip is not the end. Your total days and best streak stay. Start again tomorrow.",r:S.reasons};msg("Logged. Reset and keep going.");render()});
+var sb=btn("I smoked","ghost",function(){if(!sb.dataset.s){sb.dataset.s=1;sb.textContent="Log a slip?";return}var nt=Date.now();S.slips.push({id:"x"+nt,day:dk(new Date()),ts:nt});save();smTip={t:"A slip is not the end. Your total days and best streak stay. Recovery stages and their points start over. Start again now.",r:S.reasons};msg("Logged. Reset and keep going.");render()});
 br.appendChild(sb);c.appendChild(br)}
-A.appendChild(c);
+A.appendChild(c);if(o.set&&!o.future)recCard(A);
 var dt=h("details");dt.appendChild(h("summary","","Settings: reasons, numbers, quit day"));var g=h("div","grid"),ci=h("input"),pi=h("input"),ki=h("input"),qi=h("input");
 [ci,pi,ki].forEach(function(n){n.type="number";n.min="0";n.step="any"});ci.value=S.cigs||"";pi.value=S.price||"";ki.value=S.pack||20;qi.type="date";qi.value=S.quit||"";
 g.appendChild(two("Cigarettes per day (before)",ci));g.appendChild(two("Price per pack",pi));g.appendChild(two("Cigarettes per pack",ki));g.appendChild(two("Quit day",qi));dt.appendChild(g);
 var ri=h("textarea");ri.value=S.reasons||"";ri.placeholder="Why do I quit? In my own words.";ri.setAttribute("aria-label","My reasons");ri.maxLength=400;ri.style.marginTop="8px";dt.appendChild(ri);
-var sv=btn("Save","ghost",function(){S.cigs=parseFloat(ci.value)||null;S.price=parseFloat(pi.value)||null;S.pack=parseFloat(ki.value)||20;S.quit=qi.value||null;S.reasons=ri.value.trim();save();msg("Saved.");render()});sv.style.marginTop="8px";dt.appendChild(sv);A.appendChild(dt);
+var sv=btn("Save","ghost",function(){S.cigs=parseFloat(ci.value)||null;S.price=parseFloat(pi.value)||null;S.pack=parseFloat(ki.value)||20;if(S.quit!==(qi.value||null))delete S.quitTs;S.quit=qi.value||null;S.reasons=ri.value.trim();save();msg("Saved.");render()});sv.style.marginTop="8px";dt.appendChild(sv);A.appendChild(dt);
 var tb=h("details");tb.appendChild(h("summary","","Craving toolbox"));TIPS.forEach(function(x){tb.appendChild(h("div","meta",x))});tb.appendChild(h("div","meta","The first days can bring dizziness, poor sleep or stomach upsets. If it feels severe, talk to a doctor."));A.appendChild(tb);
 A.appendChild(h("h2","","Achievements"));
 var un=0,ls=ACH.map(function(a){var q=aprog(a,o),ok=q[0]>=q[1];if(ok)un++;return{a:a,q:q,ok:ok}});
 A.appendChild(h("p","empty",un+" of "+ACH.length+" unlocked, +"+adelta()+" points"));
-ls.forEach(function(x){var k=h("div","card ach"+(x.ok?" on":"")),tp=h("div","top");tp.appendChild(h("span","",x.a.n));tp.appendChild(h("span",x.ok?"chip fresh":"lv",x.ok?"unlocked":"+"+x.a.p+" pts"));k.appendChild(tp);
+var nxi=-1;ls.forEach(function(x,i){if(nxi<0&&!x.ok)nxi=i});
+[["First day by the hour",0,24],["Days 2–14",24,37],["Months 1–12",37,49]].forEach(function(g){var gl=ls.slice(g[1],g[2]),gd=h("details");if(nxi>=g[1]&&nxi<g[2])gd.open=true;
+gd.appendChild(h("summary","",g[0]+" · "+gl.filter(function(x){return x.ok}).length+"/"+gl.length));A.appendChild(gd);
+gl.forEach(function(x){var k=h("div","card ach"+(x.ok?" on":"")),tp=h("div","top");tp.appendChild(h("span","",x.a.n));tp.appendChild(h("span",x.ok?"chip fresh":"lv",x.ok?"unlocked":"+"+x.a.p+" pts"));k.appendChild(tp);
 if(x.a.d)k.appendChild(h("div","meta",x.a.d));
-if(x.q[1]>1&&!x.ok){k.appendChild(bar(x.q[0]/x.q[1]*100));row2(k,Math.min(x.q[0],x.q[1])+" of "+x.q[1],null)}
-if(x.a.k==="flag"){var fb=btn(x.ok?"Undo":"Mark done","ghost",function(){S.flags[x.a.f]=!x.ok;save();render()});fb.style.marginTop="8px";k.appendChild(fb)}
-A.appendChild(k)})}
+if(x.a.k==="stg"){if(!x.ok){k.appendChild(bar(x.q[0]/x.q[1]*100));row2(k,"in "+dur(x.q[1]-x.q[0]),null)}}else if(x.q[1]>1&&!x.ok){k.appendChild(bar(x.q[0]/x.q[1]*100));row2(k,Math.min(x.q[0],x.q[1])+" of "+x.q[1],null)}
+gd.appendChild(k)})})}
 function age(bd){var d=dd(bd),n=new Date(),a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a}
 function sv(c,fn){var b=btn("Save","",fn);b.style.marginTop="10px";c.appendChild(b)}
 function inp(t,v,l){var n=h("input");n.type=t;if(v!=null&&v!=="")n.value=v;if(l)n.setAttribute("aria-label",l);return n}
