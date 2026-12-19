@@ -1,0 +1,46 @@
+// Tap on the hero photo opens "My stats"; checks levels, records, nearest goal, RU and EN.
+const {JSDOM}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(''+require('path').join(__dirname,'..','index.html')+'','utf8');
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};}});
+const w=dom.window,d=w.document;const errs=[];w.addEventListener('error',e=>errs.push(e.message));
+const tick=()=>new Promise(r=>setTimeout(r,20));
+const A=()=>d.getElementById('app').textContent.replace(/\s+/g,' ');
+const T=()=>d.getElementById('ttl').textContent;
+const btn=t=>[...d.querySelectorAll('button')].find(b=>b.textContent.includes(t));
+let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
+const day=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+(async()=>{await tick();btn('Начать игру').click();await tick();
+const hold=d.querySelector('.hold.tap');ok(hold&&hold.getAttribute('role')==='button','photo is a button');
+ok(hold.textContent.includes('Мои статы'),'chip on photo: '+hold.textContent);
+hold.click();await tick();ok(T()==='Мои статы','title '+T());
+ok(/Физическая сила ?0 \/ 17/.test(A()),'power ring text: '+A().slice(0,80));
+ok(A().includes('Отжимания')&&A().includes('ур. 0 из 6'),'push-ups level');
+ok(A().includes('Следующая отметка 5 повт.'),'next mark');
+ok(A().includes('+1 повт. до ур. 1'),'delta to next');
+// add results
+const s=JSON.parse(w.localStorage.getItem('star-tracker-v3'));
+s.results.push({id:'r1',testId:'t1',value:7,day:day(10)},{id:'r2',testId:'t1',value:6,day:day(3)},{id:'r3',testId:'t2',value:2,day:day(5)},{id:'r4',testId:'t3',value:225,day:day(40)});
+w.localStorage.setItem('star-tracker-v3',JSON.stringify(s));
+const dom2=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(x){x.scrollTo=()=>{};x.localStorage.setItem('star-tracker-v3',JSON.stringify(s));}});
+const w2=dom2.window,d2=w2.document;w2.addEventListener('error',e=>errs.push(e.message));await tick();
+d2.querySelector('.hold.tap').dispatchEvent(new w2.KeyboardEvent('keydown',{key:'Enter'}));await tick();
+const A2=()=>d2.getElementById('app').textContent.replace(/\s+/g,' ');console.log(A2());
+ok(A2().includes('3:45'),'swim time as m:ss');
+ok(A2().includes('Следующая отметка 3:20'),'swim next mark');
+ok(A2().includes('прогресс: 4 повт. → 7 повт.'),'push-up progress');
+ok(A2().includes('Рекорды'),'records header');
+ok(/рекордов за 30 дней/.test(A2())&&d2.querySelector('.tile b').textContent==='2','records in 30 days = 2 (push-up 7, pull-up 2): '+d2.querySelector('.tile b').textContent);
+ok(/Ближайшая цель ?Подтягивания: \+1 повт. до ур. 2/.test(A2()),'nearest goal');
+ok(d2.querySelectorAll('.pips .on').length===2+1+1,'pips on: '+d2.querySelectorAll('.pips .on').length);
+ok(d2.querySelectorAll('.pips .nx').length===3,'one next pip per test');
+[...d2.querySelectorAll('#app button')].find(b=>b.textContent==='Записать результат').click();await tick();
+ok(d2.getElementById('ttl').textContent==='Отжимания','log result opens test');
+w2.dispatchEvent(new w2.PopStateEvent('popstate'));await tick();
+// EN
+const s3=JSON.parse(JSON.stringify(s));s3.cfg.lang='en';
+const dom3=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(x){x.scrollTo=()=>{};x.localStorage.setItem('star-tracker-v3',JSON.stringify(s3));}});
+const w3=dom3.window,d3=w3.document;w3.addEventListener('error',e=>errs.push(e.message));await tick();
+d3.querySelector('.hold.tap').click();await tick();ok(d3.getElementById('ttl').textContent==='My stats','EN title');
+ok(d3.getElementById('app').textContent.includes('Pull-ups: +1 reps to level 2'),'EN goal');
+d3.querySelector('#navL button').click();await tick();ok(d3.querySelector('.hold.tap')!=null,'back to hero');
+ok(!errs.length,'no errors '+errs);process.exit(fails?1:0)})();
