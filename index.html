@@ -198,7 +198,7 @@ var ov=tab==="overview"||(!st.start&&!peek);
 if(!ov){var bk=btn("← Back","ghost",function(){go(parent())});bk.style.minHeight="44px";N.appendChild(bk)}
 else if(st.start||peek){var pb=h("button","pbtn","👤");pb.type="button";pb.setAttribute("aria-label","Profile");pb.onclick=function(){go("photo")};L.appendChild(pb)}
 var tt=LANG()==="ru"?"Кузя трекер":"Kuzya Tracker";
-var nm={stats:"My stats",phys:"Physical",disc:"Discipline",charts:"Charts",nds:"Needs",daily:"Daily",tests:"Tests",photo:"Profile",finance:"Finance",missions:"Missions",health:"Health",home:"Home"};
+var nm={stats:"My stats",phys:"Health",smoke:"Smoke-free",disc:"Discipline",charts:"Charts",nds:"Needs",daily:"Daily",tests:"Tests",photo:"Profile",finance:"Finance",missions:"Missions",health:"Needs",home:"Home"};
 var nmv=ov?tt:tab==="act"?((ACTS.filter(function(x){return x[0]===curAct})[0]||[0,""])[1]):tab==="tst"?((st.tests.filter(function(x){return x.id===curTest})[0]||{name:""}).name):nm[tab];if(!ov&&tab==="br")nmv=BRN[curBr].n;if(!ov&&tab==="need")nmv={food:"Food",water:"Water",sleep:"Sleep",mood:"Mood",rest:"Rest"}[curNeed];$("ttl").textContent=ov?tt:(LANG()==="ru"?T(nmv):nmv);document.documentElement.lang=LANG();document.title=LANG()==="ru"?"Кузя трекер":"Kuzya Tracker"}
 
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -239,7 +239,7 @@ if(full){c.style.textAlign="center";c.style.marginTop="24px";c.appendChild(h("h2
 else c.appendChild(h("div","empty","Preparation mode: the game has not started. Nothing fades, no penalties yet."));
 var r=h("div","row");r.style.justifyContent=full?"center":"flex-start";r.appendChild(btn("Start game","",function(){st.start=dk(new Date());save();peek=false;tab="overview";render();msg("The game has started. Day 1.")}));
 if(full)r.appendChild(btn("Look around first","ghost",function(){peek=true;render()}));c.appendChild(r);A.appendChild(c)}
-var PAR={stats:"overview",phys:"overview",daily:"phys",tests:"phys",act:"phys",tst:"phys",br:"overview",disc:"overview",charts:"overview",nds:"overview",need:"nds"},lastTab="overview";
+var PAR={stats:"overview",phys:"overview",daily:"phys",tests:"phys",act:"phys",tst:"phys",smoke:"phys",health:"nds",br:"overview",disc:"overview",charts:"overview",nds:"overview",need:"nds"},lastTab="overview";
 function parent(){if(tab==="act"&&actBr(curAct)!=="phys"){curBr=actBr(curAct);return"br"}return PAR[tab]||"overview"}
 function go(t){tab=t;msg("");render()}
 function stc(c){return c==="fresh"?"var(--ok)":c==="stale"?"var(--xp)":c==="over"?"var(--bad)":"var(--mute)"}
@@ -253,10 +253,9 @@ var ne=brSt(["need:"]),ho=brSt(["home:"]),fi=brSt(["chk:loan","chk:sav"]),S=smk(
 var pa=physToday();
 function bst(b){var g=grpStat(ACTB(b),[]);return{ic:BRN[b].ic,lb:BRN[b].n,pct:g.pct,col:g.col,fn:function(){curBr=b;go("br")}}}
 var D=disc(),dc=!st.start||!D.g?"var(--mute)":D.pct>=70?"var(--ok)":D.pct>=40?"var(--xp)":"var(--bad)";
-return[{ic:"💪",lb:"Physical",pct:pa.pct,col:pa.col,fn:function(){go("phys")}},
+return[{ic:"💪",lb:"Health",pct:pa.pct,col:pa.col,fn:function(){go("phys")}},
 {ic:"🍽",lb:"Needs",pct:ne.pct,col:ne.col,fn:function(){go("nds")}},
 {ic:"🏠",lb:"Home",pct:ho.pct,col:ho.col,fn:function(){go("home")}},
-{ic:S.set&&!S.future?(st.profile&&st.profile.priv?"•":String(S.total)):"🫁",lb:"Health",pct:S.set&&!S.future?Math.min(100,S.total/30*100):0,col:S.set?(S.future?"var(--xp)":"var(--ok)"):"var(--mute)",fn:function(){hsub="smoke";go("health")}},
 {ic:"💰",lb:"Finance",pct:fe?fi.pct:0,col:fe?fi.col:"var(--mute)",fn:function(){go("finance")}},
 bst("int"),bst("lead"),bst("look"),
 {ic:"🛡",lb:"Discipline",pct:D.pct,col:dc,fn:function(){go("disc")}},
@@ -397,11 +396,15 @@ A.appendChild(h("h2","","Records"));if(!recs.length)A.appendChild(h("p","empty",
 recs.slice(0,8).forEach(function(x){var l=h("div","log srec");l.appendChild(h("span","",x.t.name+" · "+sunit(x.r.value,x.t)));l.appendChild(h("span","",(x.d==null?"first result":(x.d>0?"+":"−")+sunit(Math.abs(x.d),x.t))+" · "+fds(x.r.day)));A.appendChild(l)});
 var o=btn("Open Tests","",function(){go("tests")});o.style.marginTop="14px";o.style.width="100%";A.appendChild(o)}
 
+// Smoke-free badge on the Health screen: days of the current streak in the middle, ring fills toward the next recovery stage.
+function smkBadge(){var o=smk(),hr=shrs(),sg=ACH.filter(function(a){return a.k==="stg"}),nx=sg.filter(function(a){return hr<a.v})[0],pv=sg.filter(function(a){return hr>=a.v}),p0=pv.length?pv[pv.length-1].v:0;
+var on=o.set&&!o.future,ic=on?(st.profile&&st.profile.priv?"•":String(o.days)):o.future?String(o.left):"🫁";
+return{ic:ic,lb:"Smoke-free",pct:on?(nx?(hr-p0)/(nx.v-p0)*100:100):0,col:on?"var(--ok)":o.future?"var(--xp)":"var(--mute)",fn:function(){go("smoke")}}}
 function physScreen(A){var wk=weekDays();
 var g=h("div","bgrid");
 ACTB("phys").forEach(function(a){var d=aDays(a[0]),q=hst(a[0]),gl=st.cfg.goals[a[0]],w=weekDays().filter(function(k){return mins(st.days[k],a[0])>0}).length,L=Math.max(1,Math.floor(Math.sqrt(d/2))+1-q.p);
 g.appendChild(badge({ic:"L"+L,lb:a[1],pct:gl?Math.min(100,w/gl*100):0,col:stc(q.c),fn:function(){sel=dk(new Date());curAct=a[0];go("act")}}))});
-A.appendChild(g);
+g.appendChild(badge(smkBadge()));A.appendChild(g);
 var fb=h("div","row");fb.appendChild(btn("Full day entry","ghost",function(){go("daily")}));fb.appendChild(btn("Tests","ghost",function(){go("tests")}));A.appendChild(fb);
 var al=[];ACTS.forEach(function(a){var s=hst(a[0]);if(s.c==="stale"||s.c==="over")al.push([s,a[1],"session"])});
 st.tests.forEach(function(t){var s=tst(t);if(s.c==="stale"||s.c==="over")al.push([s,t.name+" test","test"])});
@@ -724,7 +727,6 @@ c.appendChild(h("div","meta",shrs()<72?Math.floor(shrs())+" hours smoke-free":"c
 row2(c,"total smoke-free days: "+o.total,"best streak: "+o.best+" days");
 if(S.cigs){var av=Math.round(o.total*S.cigs),mo=S.price?Math.round(av/(S.pack||20)*S.price*100)/100:null;row2(c,"cigarettes not smoked: "+av,mo!=null?"saved: "+money(mo):null)}
 var br=h("div","row");
-br.appendChild(btn("Craving — I’m holding on","",function(){S.cravings.push({id:"c"+Date.now(),ts:Date.now()});save();smTip={t:TIPS[Math.floor(Math.random()*TIPS.length)],r:S.reasons};msg("Craving logged. Beaten so far: "+S.cravings.length+".");render()}));
 var sb=btn("I smoked","ghost",function(){if(!sb.dataset.s){sb.dataset.s=1;sb.textContent="Log a slip?";return}var nt=Date.now();S.slips.push({id:"x"+nt,day:dk(new Date()),ts:nt});save();smTip={t:"A slip is not the end. Your total days and best streak stay. Recovery stages and their points start over. Start again now.",r:S.reasons};msg("Logged. Reset and keep going.");render()});
 br.appendChild(sb);c.appendChild(br)}
 A.appendChild(c);if(o.set&&!o.future)recCard(A);
@@ -733,7 +735,7 @@ var dt=h("details");dt.appendChild(h("summary","","Settings: reasons, numbers, q
 g.appendChild(two("Cigarettes per day (before)",ci));g.appendChild(two("Price per pack",pi));g.appendChild(two("Cigarettes per pack",ki));g.appendChild(two("Quit day",qi));dt.appendChild(g);
 var ri=h("textarea");ri.value=S.reasons||"";ri.placeholder="Why do I quit? In my own words.";ri.setAttribute("aria-label","My reasons");ri.maxLength=400;ri.style.marginTop="8px";dt.appendChild(ri);
 var sv=btn("Save","ghost",function(){S.cigs=parseFloat(ci.value)||null;S.price=parseFloat(pi.value)||null;S.pack=parseFloat(ki.value)||20;if(S.quit!==(qi.value||null))delete S.quitTs;S.quit=qi.value||null;S.reasons=ri.value.trim();save();msg("Saved.");render()});sv.style.marginTop="8px";dt.appendChild(sv);A.appendChild(dt);
-var tb=h("details");tb.appendChild(h("summary","","Craving toolbox"));TIPS.forEach(function(x){tb.appendChild(h("div","meta",x))});tb.appendChild(h("div","meta","The first days can bring dizziness, poor sleep or stomach upsets. If it feels severe, talk to a doctor."));A.appendChild(tb);
+
 A.appendChild(h("h2","","Achievements"));
 var un=0,ls=ACH.map(function(a){var q=aprog(a,o),ok=q[0]>=q[1];if(ok)un++;return{a:a,q:q,ok:ok}});
 A.appendChild(h("p","empty",un+" of "+ACH.length+" unlocked, +"+adelta()+" points"));
@@ -883,7 +885,8 @@ var rrow=h("div","row"),rmi=inp("number","","Minutes");rmi.min="1";rmi.max="1440
 var rlog=(N.rest||[]).slice().sort(function(a,b){return b.ts-a.ts}).slice(0,5);rlog.forEach(function(x){var r=restKind(x.k)||["","•",x.k],d=h("div","log"),L=h("div");L.appendChild(h("span","",r[1]+" "+r[2]+" · "+x.min+" min"));L.appendChild(h("div","meta",fd(x.day)+" "+tm(x.ts)));d.appendChild(L);rcd.appendChild(d)});
 if(rlog.length){var rub=btn("Undo last","ghost",function(){var id=rlog[0].id;N.rest=N.rest.filter(function(x){return x.id!==id});save();msg("Removed.");render()});rub.style.marginTop="8px";rcd.appendChild(rub)}
 A.appendChild(rcd);var pm={all:[0,1,2,3,4,5],food:[1],water:[2],sleep:[3],mood:[4],rest:[5]}[part||"all"],kids=Array.prototype.slice.call(A.children);pm.forEach(function(i){A0.appendChild(kids[i])})}
-function healthTab(A){var r=h("div","row");[["needs","Needs"],["smoke","Smoke-free"]].forEach(function(x){var b=btn(x[1],hsub===x[0]?"":"ghost",function(){hsub=x[0];msg("");render()});b.style.flex="1";r.appendChild(b)});r.style.marginTop="0";A.appendChild(r);(hsub==="needs"?needsTab:smokeTab)(A)}
+// "health" was Needs + Smoke-free with a switch; since wp-v20 Smoke-free lives on the Health screen (former Physical), this is just all needs.
+function healthTab(A){if(hsub==="smoke"){hsub="needs";go("smoke");return}needsTab(A)}
 var DEFZ=[{id:"kitchen",name:"Kitchen and dishes",d:.7},{id:"floor",name:"Floor and dust",d:.25},{id:"bath",name:"Bathroom",d:.2},{id:"clutter",name:"Clutter on surfaces",d:.4},{id:"laundry",name:"Laundry pile",d:.35},{id:"fridge",name:"Fridge: fresh food, nothing expired",d:.3},{id:"air",name:"Air and smell",d:.3}];
 function hz(){return st.home.zones}
 function zscore(id){var b=null;st.home.log.forEach(function(e){if(e.s[id]!=null&&(!b||e.ts>=b.ts))b={ts:e.ts,v:e.s[id]}});return b}
@@ -1082,7 +1085,7 @@ if(gate){startCard(A,true);instBtn(A);if(gcid())syncCard(A);trAll();return}
 if(tab!==lastTab){lastTab=tab;try{if(tab!=="overview")history.pushState({t:tab},"")}catch(e){}}
 if(tab==="overview")syHint(A);
 if(st.start&&tab==="overview"){var dn=Math.floor((today0()-new Date(+st.start.slice(0,4),+st.start.slice(5,7)-1,+st.start.slice(8)))/86400000)+1,dm=h("div","meta","Day "+dn+" · started "+fd(st.start));dm.style.justifyContent="center";A.appendChild(dm)}
-({overview:ovr,stats:statsScreen,phys:physScreen,br:brScreen,disc:discScreen,charts:chartsScreen,nds:ndsScreen,need:needScreen,act:actScreen,tst:tstScreen,daily:daily,tests:tests,photo:function(B){langCard(B);profileTab(B)},finance:finance,missions:missionTab,health:healthTab,home:homeTab})[tab](A);if(tab==="photo"){syncCard(A);backup(A)}trAll();window.scrollTo(0,0)}
+({overview:ovr,stats:statsScreen,phys:physScreen,br:brScreen,disc:discScreen,charts:chartsScreen,nds:ndsScreen,need:needScreen,act:actScreen,tst:tstScreen,daily:daily,tests:tests,photo:function(B){langCard(B);profileTab(B)},finance:finance,missions:missionTab,smoke:smokeTab,health:healthTab,home:homeTab})[tab](A);if(tab==="photo"){syncCard(A);backup(A)}trAll();window.scrollTo(0,0)}
 try{window.addEventListener("popstate",function(){tab=parent();lastTab=tab;render()})}catch(e){}
 render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}

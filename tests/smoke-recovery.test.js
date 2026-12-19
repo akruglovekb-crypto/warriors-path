@@ -13,7 +13,7 @@ const ad=w=>{const m=app(w).match(/открыто, \+(\d+)/);return m?+m[1]:NaN}
 const store=w=>JSON.parse(w.localStorage.getItem('star-tracker-v3'));
 async function open(dom){const w=dom.window,d=w.document;await tick();
  [...d.querySelectorAll('.bw')].find(x=>x.textContent.includes('Здоровье')).querySelector('button').click();await tick();
- [...d.querySelectorAll('#app button')].find(b=>/^Без курения$/.test(b.textContent)).click();await tick();return app(w)}
+ [...d.querySelectorAll('.bgrid .bw')].find(x=>x.textContent.includes('Без курения')).querySelector('button').click();await tick();return app(w)}
 (async()=>{
  // 1. Quit 5 hours ago with exact time: 20-minute stage done, next is 12 hours.
  let t5=Date.now()-5*36e5,q=dk(new Date(t5));

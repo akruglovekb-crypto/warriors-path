@@ -7,7 +7,7 @@ const A=()=>d.getElementById('app').textContent.replace(/\s+/g,' ').slice(0,200)
 const T=()=>d.getElementById('ttl').textContent;
 const btn=t=>[...d.querySelectorAll('button')].find(b=>b.textContent.includes(t));
 (async()=>{await tick();btn('Начать игру').click();await tick();
-[...d.querySelectorAll('.bw')].find(x=>x.textContent.includes('Физика')).querySelector('button').click();await tick();
+[...d.querySelectorAll('.bw')].find(x=>x.textContent.includes('Здоровье')).querySelector('button').click();await tick();
 // activity: Walking (2nd badge)
 d.querySelectorAll('.bgrid .bw button')[1].click();await tick();console.log('act:',T(),'|',A());
 const inp=d.querySelector('#app input[type=number]');inp.value='40';btn('Сохранить запись').click();await tick();console.log('saved:',d.getElementById('pop').textContent,'|',A().slice(0,120));
@@ -23,5 +23,5 @@ btn('← Назад').click();await tick();d.querySelector('.hold.tap').click();
 [...d.querySelectorAll('#app button')].find(b=>b.textContent==='Записать результат').click();await tick();console.log('test:',T(),'|',A());
 const ti=d.querySelector('#app input[type=number]');ti.value='8';btn('Записать результат').click();await tick();console.log('logged:',d.getElementById('pop').textContent,'|',A().slice(0,200));
 btn('Удалить').click();await tick();console.log('del:',d.getElementById('pop').textContent);
-btn('← Назад').click();await tick();btn('← Назад').click();await tick();[...d.querySelectorAll('.bw')].find(x=>x.textContent.includes('Физика')).querySelector('button').click();await tick();btn('Весь день целиком').click();await tick();console.log('full:',T());
+btn('← Назад').click();await tick();btn('← Назад').click();await tick();[...d.querySelectorAll('.bw')].find(x=>x.textContent.includes('Здоровье')).querySelector('button').click();await tick();btn('Весь день целиком').click();await tick();console.log('full:',T());
 console.log('errors',errs);})();

@@ -8,7 +8,7 @@ const tick=()=>new Promise(r=>setTimeout(r,20));
 async function run(m,ydM){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};
  const days={};if(m)days[td]={m};if(ydM)days[yd]={m:ydM};
  w.localStorage.setItem('star-tracker-v3',JSON.stringify({v:3,days,tests:[],results:[],photos:[],start:yd,cfg:{xp:100,goals:{morning:3,walk:5,swim:3},ranks:[0,300,900,2000,4000,8000]}}));}});
- await tick();const d=dom.window.document;const b=[...d.querySelectorAll('.bw')].find(x=>/Физика|Physical/.test(x.textContent)).querySelector('button');
+ await tick();const d=dom.window.document;const b=[...d.querySelectorAll('.bw')].find(x=>/Здоровье|Health/.test(x.textContent)).querySelector('button');
  const bg=b.getAttribute('style')||'';dom.window.close();return bg}
 (async()=>{
 let bg=await run(null,{morning:30,walk:30,swim:30});ok(/--bad\) 360deg/.test(bg),'0 today (even with 3 yesterday) -> red full: '+bg);

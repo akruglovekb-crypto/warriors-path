@@ -19,5 +19,5 @@ d.querySelector('.bgrid .bw button').click();await tick();console.log('skill:',T
 d.querySelector('#app input[type=number]').value='25';btn('Сохранить запись').click();await tick();console.log('saved',d.getElementById('pop').textContent);
 btn('← Назад').click();await tick();console.log('back to:',T());
 btn('← Назад').click();await tick();console.log('hub:',T(),[...d.querySelectorAll('.bdg')].map(b=>b.style.background.slice(15,30)).join(' / '));
-bdg('Физика').click();await tick();console.log('phys badges (no custom):',[...d.querySelectorAll('.bgrid .bl')].map(x=>x.textContent).join(','));
+bdg('Здоровье').click();await tick();console.log('phys badges (no custom):',[...d.querySelectorAll('.bgrid .bl')].map(x=>x.textContent).join(','));
 console.log('errors',errs);})();
