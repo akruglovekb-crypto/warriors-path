@@ -7,6 +7,8 @@ const k=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String
 function boot(smoke){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.scrollTo=()=>{};
  const s={v:3,days:{},tests:[],results:[],photos:[],start:k(new Date(Date.now()-10*864e5)),cfg:{xp:100,goals:{},ranks:[0,300,900,2000,4000,8000],lang:'ru'},smoke};
  w.localStorage.setItem('star-tracker-v3',JSON.stringify(s))}});const w=dom.window;w.errs=[];w.addEventListener('error',e=>w.errs.push(e.message));return w}
+const dyB=w=>[...w.document.querySelectorAll('#app .bw')].find(x=>/^Дневник/.test(x.querySelector('.bdg').getAttribute('aria-label')));
+const rcB=w=>[...w.document.querySelectorAll('#app .bw')].find(x=>x.querySelector('.bdg').getAttribute('aria-label')==='Восстановление организма');
 const app=w=>w.document.getElementById('app').textContent;
 const B=(w,re)=>[...w.document.querySelectorAll('#app button')].find(b=>re.test(b.textContent));
 const store=w=>JSON.parse(w.localStorage.getItem('star-tracker-v3'));
@@ -20,8 +22,9 @@ async function open(w){await tick();const d=w.document;
  const tm=w.document.getElementById('smTimer');ok(tm&&/^2 д 12 ч 0[01] мин \d\d с$/.test(tm.textContent),'live timer days/hours/minutes: '+(tm&&tm.textContent));
  const t1=tm.textContent;await tick(1100);ok(w.document.getElementById('smTimer').textContent!==t1,'timer ticks every second');
  ok(/без курения с /.test(app(w)),'start moment shown under the timer');
- ok(w.document.getElementById('diaryBtn')&&w.document.getElementById('diaryBtn').textContent==='📓 Дневник'&&!w.document.getElementById('diary'),'smoke-free screen shows only the diary button');
- w.document.getElementById('diaryBtn').click();await tick();
+ ok(dyB(w)&&rcB(w)&&w.document.querySelectorAll('#app .bgrid.two .bw').length===2&&!/Что происходит в организме/.test(app(w))&&!w.document.getElementById('diary'),'two round badges under the timer: diary and recovery');
+ ok(dyB(w).textContent==='📓Дневник','diary badge without entries: '+dyB(w).textContent);
+ dyB(w).querySelector('button').click();await tick();
  ok(/Записей пока нет/.test(app(w))&&/Дневник/.test(w.document.body.textContent),'diary screen opens, empty');
  B(w,/^\+ Запись$/).click();await tick();
  const ta=w.document.querySelector('#diary textarea');ok(!!ta,'form opens');
@@ -55,14 +58,14 @@ async function open(w){await tick();const d=w.document;
  // before quitting label + slip resets day count
  const w2=boot({quit:k(new Date(q)),quitTs:q,cigs:20,pack:20,cravings:[],slips:[{id:'x'+(Date.now()-5*36e5),day:k(new Date(Date.now()-5*36e5)),ts:Date.now()-5*36e5}],flags:{},reasons:'',
   diary:[{id:'j1',ts:q-36e5,text:'накануне'},{id:'j2',ts:Date.now()-36e5,text:'после срыва'}]});await open(w2);
- ok(/📓 Дневник \(2 записи\)/.test(w2.document.getElementById('diaryBtn').textContent),'button shows entry count: '+w2.document.getElementById('diaryBtn').textContent);
- w2.document.getElementById('diaryBtn').click();await tick();
+ ok(/Дневник \(2\)/.test(dyB(w2).textContent),'badge shows entry count: '+dyB(w2).textContent);
+ dyB(w2).querySelector('button').click();await tick();
  ok(/до отказа от курения/.test(app(w2)),'entry before quit labelled');
  ok(w2.document.querySelector('details.dyg summary').textContent.includes('День 1 без курения'),'after a slip day count restarts');
  // folding by day: entries on days 1, 2, 3 -> three groups, newest open, others closed; tap opens
  const w3=boot({quit:k(new Date(q)),quitTs:q,cigs:20,pack:20,cravings:[],slips:[],flags:{},reasons:'',
   diary:[{id:'a',ts:q+36e5,text:'д1 а',mood:'🙂'},{id:'b',ts:q+2*36e5,text:'д1 б'},{id:'c',ts:q+30*36e5,text:'д2'},{id:'e',ts:q+55*36e5,text:'д3'}]});await open(w3);
- w3.document.getElementById('diaryBtn').click();await tick();
+ dyB(w3).querySelector('button').click();await tick();
  let gs=[...w3.document.querySelectorAll('details.dyg')];
  ok(gs.length===3&&/День 3/.test(gs[0].querySelector('summary').textContent)&&/День 1/.test(gs[2].querySelector('summary').textContent),'three day groups, newest first');
  ok(gs[0].open&&!gs[1].open&&!gs[2].open,'only the newest day is open');
