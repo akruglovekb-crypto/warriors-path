@@ -398,7 +398,6 @@ function physScreen(A){var wk=weekDays();
 var g=h("div","bgrid");
 ACTB("phys").forEach(function(a){var d=aDays(a[0]),q=hst(a[0]),gl=st.cfg.goals[a[0]],w=weekDays().filter(function(k){return mins(st.days[k],a[0])>0}).length,L=Math.max(1,Math.floor(Math.sqrt(d/2))+1-q.p);
 g.appendChild(badge({ic:"L"+L,lb:a[1],pct:gl?Math.min(100,w/gl*100):0,col:stc(q.c),fn:function(){sel=dk(new Date());curAct=a[0];go("act")}}))});
-st.tests.forEach(function(t){var M=t.marks.length,L=elv(t);g.appendChild(badge({ic:"L"+L,lb:t.name,pct:M?L/M*100:0,col:stc(tst(t).c),fn:function(){sel=dk(new Date());curTest=t.id;go("tst")}}))});
 A.appendChild(g);
 var fb=h("div","row");fb.appendChild(btn("Full day entry","ghost",function(){go("daily")}));fb.appendChild(btn("Tests","ghost",function(){go("tests")}));A.appendChild(fb);
 var al=[];ACTS.forEach(function(a){var s=hst(a[0]);if(s.c==="stale"||s.c==="over")al.push([s,a[1],"session"])});
